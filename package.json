@@ -1,0 +1,53 @@
+{
+  "name": "@supinepandora43/dsh-mobile-enter-newline",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness Web plugin: on Android and iOS browsers, pressing Enter in the message composer inserts a line break instead of sending the message.",
+  "type": "module",
+  "license": "MIT",
+  "author": "SupinePandora43",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SupinePandora43/dsh-mobile-enter-newline.git"
+  },
+  "homepage": "https://github.com/SupinePandora43/dsh-mobile-enter-newline#readme",
+  "bugs": {
+    "url": "https://github.com/SupinePandora43/dsh-mobile-enter-newline/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mobile",
+    "android",
+    "ios",
+    "keyboard",
+    "enter",
+    "newline",
+    "composer",
+    "lexical"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

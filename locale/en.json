@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mobile Enter newline",
+    "description": "On Android and iOS browsers, pressing Enter in the message composer inserts a line break instead of sending the message. The send button, Ctrl/Cmd+Enter, and desktop Enter are unaffected, and text composition (IME) is never interrupted."
+  }
+}
