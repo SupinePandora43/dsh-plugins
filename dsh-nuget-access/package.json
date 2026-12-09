@@ -1,0 +1,57 @@
+{
+  "name": "dsh-nuget-access",
+  "version": "1.0.0",
+  "description": "Grants sandboxed DSH agent commands read-write access to the user's NuGet cache through the sandbox runner seam.",
+  "license": "MIT",
+  "author": "SupinePandora43",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SupinePandora43/dsh-plugins.git",
+    "directory": "dsh-nuget-access"
+  },
+  "homepage": "https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-nuget-access#readme",
+  "bugs": {
+    "url": "https://github.com/SupinePandora43/dsh-plugins/issues"
+  },
+  "type": "module",
+  "os": [
+    "linux"
+  ],
+  "optionalDependencies": {
+    "@deepseek-ai/node-addon-system": "^0.1.2"
+  },
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-alpha.2 <0.3.0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "sandbox",
+    "nuget",
+    "dotnet",
+    "cache"
+  ],
+  "exports": {
+    ".": "./runner.js",
+    "./runner": "./runner.js",
+    "./runner.js": "./runner.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "runner.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

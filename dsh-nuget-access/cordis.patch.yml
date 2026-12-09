@@ -1,0 +1,12 @@
+# NuGet cache access: the official sandbox provider keeps policy and lifecycle;
+# this bundle supplies only the runner seam, which adds the user's NuGet cache
+# to the provider's confinement profile as a read-write grant. When dsh-nvrun
+# is installed, the runner chains into it so GPU device grants are preserved.
+- id: sandbox
+  config:
+    runnerCommand:
+      - !!js process.execPath
+      - !!js ctx.profileContext.dir + '/node_modules/dsh-nuget-access/runner.js'
+    runnerFailureSignatures:
+      - 'dsh-nuget-runner:'
+      - 'dsh-gpu-runner:'

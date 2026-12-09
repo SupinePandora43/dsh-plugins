@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "NuGet cache access",
+    "description": "Grants sandboxed agent commands read-write access to the user's NuGet cache (~/.nuget and the NuGet data directory) so dotnet restore, build, and pack can use and populate the cache under every confinement mode. Linux only; chains into dsh-nvrun when it is installed."
+  }
+}
