@@ -1,17 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36">
-  <!-- Open padlock: access granted. Flat single-color subject, no tile. -->
-  <path
-    d="M 12.5 16 V 12 A 6.5 6.5 0 0 1 25.1 9.8"
-    fill="none"
-    stroke="#6BA3E8"
-    stroke-width="3.4"
-    stroke-linecap="round"
-  />
-  <path
-    fill="#6BA3E8"
-    fill-rule="evenodd"
-    d="M 11 16 h 14 a 3 3 0 0 1 3 3 v 7 a 3 3 0 0 1 -3 3 h -14 a 3 3 0 0 1 -3 -3 v -7 a 3 3 0 0 1 3 -3 z
-       M 16 22.5 a 2 2 0 1 1 4 0 a 2 2 0 1 1 -4 0 z
-       M 17.1 22.5 h 1.8 v 4.2 h -1.8 z"
-  />
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- NuGet project mark (dot + notched rounded square), geometry from the
+       official logo on Wikimedia Commons (File:NuGet_project_logo.svg,
+       Apache-2.0). NuGet is a Microsoft trademark; used here descriptively.
+       Treatment: short vertical gradient from a light sky blue into NuGet's
+       brand navy so the icon holds up on light and dark Plugin Manager tiles.
+       The two circular cutouts are transparent (fill-rule evenodd). -->
+  <defs>
+    <linearGradient id="nuget-mark" x1="0" y1="10" x2="0" y2="504" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63A8E0" />
+      <stop offset="1" stop-color="#004880" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(5.67,6.02) scale(0.0485)">
+    <g transform="translate(0,6)">
+      <path
+        fill="url(#nuget-mark)"
+        fill-rule="evenodd"
+        d="M374.424959,454.856991 C327.675805,454.856991 289.772801,416.950177 289.772801,370.196324 C289.772801,323.463635 327.675805,285.535656 374.424959,285.535656 C421.174113,285.535656 459.077116,323.463635 459.077116,370.196324 C459.077116,416.950177 421.174113,454.856991 374.424959,454.856991 M205.565067,260.814741 C176.33891,260.814741 152.657469,237.109754 152.657469,207.901824 C152.657469,178.672728 176.33891,154.988907 205.565067,154.988907 C234.791225,154.988907 258.472666,178.672728 258.472666,207.901824 C258.472666,237.109754 234.791225,260.814741 205.565067,260.814741 M378.170817,95.6417786 L236.886365,95.6417786 C164.889705,95.6417786 106.479717,154.057639 106.479717,226.082702 L106.479717,367.360191 C106.479717,439.40642 164.889705,497.77995 236.886365,497.77995 L378.170817,497.77995 C450.209803,497.77995 508.577466,439.40642 508.577466,367.360191 L508.577466,226.082702 C508.577466,154.057639 450.209803,95.6417786 378.170817,95.6417786"
+      />
+      <path
+        fill="url(#nuget-mark)"
+        d="M84.6521577,46.0115787 C84.6521577,69.3990881 65.6900744,88.3419125 42.3260788,88.3419125 C18.9409203,88.3419125 0,69.3990881 0,46.0115787 C0,22.6452344 18.9409203,3.68124485 42.3260788,3.68124485 C65.6900744,3.68124485 84.6521577,22.6452344 84.6521577,46.0115787"
+      />
+    </g>
+  </g>
 </svg>
