@@ -30,7 +30,7 @@
  * match the fatal signature.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { accessSync, existsSync, realpathSync, statSync } from 'node:fs';
+import { accessSync, existsSync, mkdirSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import * as osConstants from 'node:constants';
 import { createRequire } from 'node:module';
@@ -230,9 +230,30 @@ function coversSystemPath(resolved) {
 }
 
 /**
+ * Auto-detected NuGet cache directories are created when missing so the rw
+ * grant covers them on a fresh machine too: inside the sandbox their parent
+ * is read-only, so NuGet cannot create them itself on first use. Explicit
+ * DSH_NUGET_PATHS entries are never created.
+ * @param {string | undefined} candidate
+ * @returns {string | undefined}
+ */
+function ensureGrantDirectory(candidate) {
+  if (candidate === undefined || candidate.length === 0) return undefined;
+  if (isAbsolute(candidate)) {
+    try {
+      mkdirSync(candidate, { recursive: true });
+    } catch {
+      // Uncreatable (permissions, read-only mount): grantDirectory skips it.
+    }
+  }
+  return candidate;
+}
+
+/**
  * Directories that hold the user's NuGet cache: the legacy/primary ~/.nuget,
- * the XDG NuGet data directory, and NUGET_PACKAGES when set. DSH_NUGET_PATHS
- * replaces auto-detection entirely.
+ * the XDG NuGet data directory (~/.local/share/NuGet by default), and
+ * NUGET_PACKAGES when set. DSH_NUGET_PATHS replaces auto-detection entirely.
+ * Auto-detected directories are created when missing; see ensureGrantDirectory.
  * @param {Record<string, string | undefined>} env
  * @returns {string[]}
  */
@@ -252,7 +273,7 @@ function nugetGrantPaths(env) {
     xdg !== undefined && isAbsolute(xdg) && xdg.length > 0 ? normalize(xdg) : join(home, '.local', 'share');
   return unique(
     [join(home, '.nuget'), join(dataHome, 'NuGet'), env.NUGET_PACKAGES]
-      .map((candidate) => grantDirectory(candidate, false))
+      .map((candidate) => grantDirectory(ensureGrantDirectory(candidate), false))
       .filter((value) => value !== undefined),
   );
 }

@@ -36,14 +36,18 @@ confinement argv; the runner:
    runner when that plugin is installed, so GPU device grants survive;
    `dsh-nvrun` is never required and its absence changes nothing.
 
-Granted directories (auto-detected, realpath'd, must exist):
+Granted directories (auto-detected, realpath'd):
 
 - `~/.nuget` (primary cache: `packages/`, `http-cache/`, …)
 - `$XDG_DATA_HOME/NuGet` or `~/.local/share/NuGet` (HTTP cache, migrations)
 - `$NUGET_PACKAGES` when set (global packages folder override)
 
-Missing directories are skipped silently; if none exist the runner is a plain
-confinement passthrough and nothing changes.
+Auto-detected directories are created when missing, so the write grant also
+covers a fresh machine where NuGet has not run yet — inside the sandbox their
+parents are read-only, so NuGet could not create them itself. A directory
+that cannot be created is skipped. Explicit `DSH_NUGET_PATHS` entries are
+never created; they must exist. If nothing ends up granted the runner is a
+plain confinement passthrough and nothing changes.
 
 ## Coexistence with dsh-nvrun
 

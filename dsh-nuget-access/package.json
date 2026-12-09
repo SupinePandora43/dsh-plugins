@@ -1,6 +1,6 @@
 {
   "name": "@supinepandora43/dsh-nuget-access",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Grants sandboxed DSH agent commands read-write access to the user's NuGet cache through the sandbox runner seam.",
   "license": "MIT",
   "author": "SupinePandora43",
