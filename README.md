@@ -62,3 +62,5 @@ and removes them again when the plugin is disabled or replaced.
 ## License
 
 [MIT](LICENSE) © SupinePandora43
+
+Tested with DeepSeek Harness 0.2.2 (Web GUI).
