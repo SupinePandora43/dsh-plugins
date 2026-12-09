@@ -6,7 +6,7 @@
   config:
     runnerCommand:
       - !!js process.execPath
-      - !!js ctx.profileContext.dir + '/node_modules/dsh-nuget-access/runner.js'
+      - !!js ctx.profileContext.dir + '/node_modules/@supinepandora43/dsh-nuget-access/runner.js'
     runnerFailureSignatures:
       - 'dsh-nuget-runner:'
       - 'dsh-gpu-runner:'

@@ -1,5 +1,5 @@
 {
-  "name": "dsh-nuget-access",
+  "name": "@supinepandora43/dsh-nuget-access",
   "version": "1.0.0",
   "description": "Grants sandboxed DSH agent commands read-write access to the user's NuGet cache through the sandbox runner seam.",
   "license": "MIT",
@@ -12,6 +12,9 @@
   "homepage": "https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-nuget-access#readme",
   "bugs": {
     "url": "https://github.com/SupinePandora43/dsh-plugins/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "type": "module",
   "os": [

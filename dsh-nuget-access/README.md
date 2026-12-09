@@ -5,6 +5,28 @@ cache, so `dotnet restore`, `dotnet build`, and `dotnet pack` can use and
 populate the cache under every confinement mode (read-only, workspace-write,
 danger-full-access is already unrestricted).
 
+## Install
+
+From npm (recommended):
+
+```sh
+dsh plugin add @supinepandora43/dsh-nuget-access
+```
+
+From a local checkout of
+[SupinePandora43/dsh-plugins](https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-nuget-access)
+(folder `dsh-nuget-access`) — the way to install until the npm package is
+published:
+
+```sh
+dsh plugin add /path/to/dsh-plugins/dsh-nuget-access
+```
+
+Then enable **NuGet cache access** on the Plugins page (or via your plugin
+manager). No GUI refresh is needed — it is a host-side bundle. If `dsh-nvrun`
+is installed, enable this bundle **after** it (see
+[Coexistence with dsh-nvrun](#coexistence-with-dsh-nvrun)).
+
 ## How it works
 
 The official `sandbox` plugin owns policy and lifecycle; this bundle supplies
