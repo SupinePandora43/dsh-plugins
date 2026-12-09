@@ -7,11 +7,12 @@
   "author": "SupinePandora43",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SupinePandora43/dsh-mobile-enter-newline.git"
+    "url": "git+https://github.com/SupinePandora43/dsh-plugins.git",
+    "directory": "dsh-mobile-enter-newline"
   },
-  "homepage": "https://github.com/SupinePandora43/dsh-mobile-enter-newline#readme",
+  "homepage": "https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-mobile-enter-newline#readme",
   "bugs": {
-    "url": "https://github.com/SupinePandora43/dsh-mobile-enter-newline/issues"
+    "url": "https://github.com/SupinePandora43/dsh-plugins/issues"
   },
   "keywords": [
     "dsh",

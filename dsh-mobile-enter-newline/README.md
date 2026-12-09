@@ -11,11 +11,8 @@ From npm (recommended):
 dsh plugin add @supinepandora43/dsh-mobile-enter-newline
 ```
 
-Or from a Git checkout:
-
-```sh
-dsh plugin add github:SupinePandora43/dsh-mobile-enter-newline
-```
+Source: [SupinePandora43/dsh-plugins](https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-mobile-enter-newline)
+(folder `dsh-mobile-enter-newline`).
 
 Then enable **Mobile Enter newline** on the Plugins page (or via your plugin
 manager) and refresh the Web GUI.
