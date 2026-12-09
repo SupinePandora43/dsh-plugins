@@ -13,18 +13,10 @@ From npm (recommended):
 dsh plugin add @supinepandora43/dsh-nuget-access
 ```
 
-From a local checkout of
-[SupinePandora43/dsh-plugins](https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-nuget-access)
-(folder `dsh-nuget-access`) — the way to install until the npm package is
-published:
-
-```sh
-dsh plugin add /path/to/dsh-plugins/dsh-nuget-access
-```
+Source: [SupinePandora43/dsh-plugins](https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-nuget-access) (folder `dsh-nuget-access`).
 
 Then enable **NuGet cache access** on the Plugins page (or via your plugin
-manager). No GUI refresh is needed — it is a host-side bundle. If `dsh-nvrun`
-is installed, enable this bundle **after** it (see
+manager). If `dsh-nvrun` is installed, enable this bundle **after** it (see
 [Coexistence with dsh-nvrun](#coexistence-with-dsh-nvrun)).
 
 ## How it works
@@ -61,9 +53,9 @@ per-key: the bundle applied last wins on those keys. This bundle expects to be
 applied **after** `dsh-nvrun` so that its runner chains into nvrun's and the
 GPU device grants survive; if nvrun's patch is applied last, this runner is
 silently replaced and NuGet grants disappear. After install or any bundle
-upgrade, verify with a write probe from a sandboxed shell (see PUBLISHING.md):
-writing into `~/.nuget/packages/` must succeed while writes outside the
-workspace still fail.
+upgrade, verify with a write probe from a sandboxed shell: writing into
+`~/.nuget/packages/` must succeed while writes outside the workspace still
+fail.
 
 ## Environment knobs
 

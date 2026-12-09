@@ -40,8 +40,6 @@ Each folder's own README documents behavior, limitations, and publishing state.
   (`package.json`, `cordis.patch.yml`, `README.md`, `LICENSE`, assets).
 - `package.json` metadata (`repository`, `homepage`, `bugs`) points at this
   repo, with `repository.directory` set to the plugin's folder.
-- `PUBLISHING.md` (where present) is publication-prep documentation — notes
-  for publishing, not executed steps.
 
 ## License
 

@@ -24,8 +24,6 @@ README anyway — a slightly stale README is worse than a redundant one.
 - `package.json` `repository` / `homepage` / `bugs` fields point at this repo
   (`SupinePandora43/dsh-plugins`), with `repository.directory` set to the
   plugin's folder. Keep them pointing here when moving or renaming folders.
-- `PUBLISHING.md` (where present) documents publication prep only — nothing
-  in it has been executed. Keep it truthful about the current publish state.
 
 ## Conventions
 
