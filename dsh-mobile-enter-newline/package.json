@@ -1,7 +1,7 @@
 {
   "name": "@supinepandora43/dsh-mobile-enter-newline",
-  "version": "1.0.0",
-  "description": "DeepSeek Harness Web plugin: on Android and iOS browsers, pressing Enter in the message composer inserts a line break instead of sending the message.",
+  "version": "1.0.1",
+  "description": "DeepSeek Harness Web plugin: on Android and iOS browsers, pressing Enter in the message composer or the queued-message edit field inserts a line break instead of sending or saving.",
   "type": "module",
   "license": "MIT",
   "author": "SupinePandora43",

@@ -3,8 +3,10 @@ window.__ModuleLoader__.load({
   factory() {
     // Pure DOM behavior: no service or Harness Client package dependencies.
     // The composer's Enter-submit lives in the Lexical keymap of
-    // dsh-client-ui-conversation; this module never imports it, it only
-    // observes keyboard events at the document capture phase.
+    // dsh-client-ui-conversation and the queue dock's edit field saves on
+    // Enter in its own InlineEditor handler; this module never imports
+    // either, it only observes keyboard events at the document capture
+    // phase.
 
     // Mirrors the app's own mobile check: mobile UA, or iPadOS reporting the
     // desktop Mac UA with touch points. Cached after the first probe.
@@ -25,6 +27,17 @@ window.__ModuleLoader__.load({
       if (!(target instanceof Element)) return null;
       const el = target.closest('[data-composer-input]');
       return el !== null && el.isContentEditable ? el : null;
+    }
+
+    // The queue dock edits a queued message in the shared InlineEditor: a
+    // plain textarea whose own keydown saves on plain Enter and breaks the
+    // line on Shift+Enter. The same shadow routes mobile Enter through the
+    // break path there too.
+    function queueEditorOf(target) {
+      if (!(target instanceof Element)) return null;
+      return target.tagName === 'TEXTAREA' && target.closest('[data-queue-dock]') !== null
+        ? target
+        : null;
     }
 
     function apply(ctx) {
@@ -64,17 +77,20 @@ window.__ModuleLoader__.load({
         if (event.isComposing || event.keyCode === 229 || composing
           || Date.now() < composingUntil) return;
         if (!isMobileDevice()) return;
-        if (composerRootOf(event.target) === null) return;
+        if (composerRootOf(event.target) === null && queueEditorOf(event.target) === null) return;
         try {
           // Shadow the shiftKey property so this event flows through the
-          // composer's existing Shift+Enter path instead of the Enter-submit
-          // path: the keymap's KEY_ENTER_COMMAND handler sees shiftKey
-          // true, returns without submitting, and the plain-text default
-          // inserts a line break (preventDefault + INSERT_LINE_BREAK on
-          // Android Chrome; the native beforeinput break on iOS Safari).
-          // Nothing reads getModifierState('Shift'), and the event is left
-          // otherwise untouched, so it still reaches the Lexical root
-          // listener and the shortcut system.
+          // target's existing Shift+Enter path instead of its Enter-submit
+          // path. In the composer the keymap's KEY_ENTER_COMMAND handler
+          // sees shiftKey true, returns without submitting, and the
+          // plain-text default inserts a line break (preventDefault +
+          // INSERT_LINE_BREAK on Android Chrome; the native beforeinput
+          // break on iOS Safari). In the queue dock the InlineEditor's own
+          // handler sees shiftKey true and skips the save, and the
+          // textarea's default inserts the line break. Nothing reads
+          // getModifierState('Shift'), and the event is left otherwise
+          // untouched, so it still reaches the Lexical root listener and
+          // the shortcut system.
           Object.defineProperty(event, 'shiftKey', { value: true, configurable: true });
         } catch (err) {
           // Engine refused the shadow (property not configurable): leave the
