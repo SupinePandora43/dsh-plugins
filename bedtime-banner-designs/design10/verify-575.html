@@ -85,6 +85,14 @@
 @keyframes bbMarq{to{transform:translateX(-50%);}}
 @keyframes bbBlink{50%{opacity:0;}}
 @keyframes bbPower{0%,100%{opacity:1;}7%{opacity:.35;}9%{opacity:1;}61%{opacity:1;}63%{opacity:.2;}65%{opacity:1;}}
+/* design8 powerCycle (mobile title flicker), verbatim */
+@keyframes bbPowerCycle{
+  0%, 40%{ opacity:1; filter:none; }
+  41%{ opacity:.08; filter:none; }
+  43%{ opacity:1; filter:brightness(1.7); }
+  45%{ opacity:.08; filter:none; }
+  47%{ opacity:1; filter:brightness(1.35); }
+  49%, 100%{ opacity:1; filter:none; }}
 @keyframes bbGlowPulse{
   0%,100%{text-shadow:0 0 6px rgba(255,253,232,.8),0 0 18px rgba(255,232,26,.75),0 0 42px rgba(255,45,149,.5);}
   50%{text-shadow:0 0 8px rgba(255,253,232,.95),0 0 30px rgba(255,232,26,.95),0 0 64px rgba(255,45,149,.75);}}
@@ -98,8 +106,9 @@
   7.5%{opacity:.8;transform:translate(5px,2px);clip-path:inset(58% 0 12% 0);}
   10%{opacity:.8;transform:translate(-4px,-1px);clip-path:inset(6% 0 70% 0);}
   46.5%{opacity:.65;transform:translate(4px,-2px);clip-path:inset(24% 0 46% 0);}}
-@keyframes bbGlowA{0%,100%{opacity:.55;}50%{opacity:.15;}}
-@keyframes bbGlowB{0%,100%{opacity:.15;}50%{opacity:.5;}}
+/* design8 glowA/glowB (mobile crossfade glow copies), verbatim */
+@keyframes bbGlowA{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes bbGlowB{0%,100%{opacity:0;}50%{opacity:1;}}
 @keyframes bbGlitchWholeA{
   0%,6.9%,12.1%,45.9%,48.1%,100%{opacity:0;transform:none;}
   7%{opacity:.55;transform:translate(-4px,-2px);}
@@ -126,34 +135,41 @@
   .bb-title{font-size:26px;letter-spacing:5px;}
 }
 @media (max-width:639px){
-  /* design9 mobile: the three-cluster row survives at every width — mobile
-     SCALES it (design9's --u:.58 mock proportions); it never restacks. The
-     column-stack that used to live here was a stale pre-design9 iteration.
-     Compact placement (accepted in design7): the alert sits vertically
-     centered between the top tape and BED TIME, and BED TIME stays on the
-     clock line — nudges rescaled from the 392px mock (*var(--u) at .58). */
-  .bb-body{gap:6px;padding:12px 6px 10px;}
-  .bb-left{flex:0 0 56px;min-width:0;}
-  .bb-moon{width:32px;margin:0 auto;}
-  .bb-right{flex:0 0 64px;min-width:0;align-items:center;text-align:center;}
-  .bb-recrow{font-size:8px;letter-spacing:1px;}
-  .bb-time{font-size:22px;}
-  .bb-curfew{font-size:9px;letter-spacing:.5px;}
-  .bb-tag{margin-top:8px;font-size:9px;letter-spacing:1.5px;gap:5px;
-    border:1px solid rgba(255,212,0,.75);border-radius:999px;
-    padding:3px 10px;background:rgba(255,212,0,.08);}
-  .bb-warn{width:9px;height:8px;}
-  .bb-title{font-size:34px;letter-spacing:5px;animation:none;
-    text-shadow:0 0 6px rgba(255,253,232,.8),0 0 16px rgba(255,232,26,.7);}
-  .bb-glow{display:block;font-size:34px;letter-spacing:5px;}
-  .bb-glow-a{color:var(--bb-neon);filter:blur(10px);animation:bbGlowA 2.4s ease-in-out infinite;}
-  .bb-glow-b{color:var(--bb-mag);filter:blur(14px);animation:bbGlowB 2.4s ease-in-out infinite;}
+  /* design8 mobile FULL variant, ported verbatim at design8's --u:.58 — the
+     .stage-mobile base rules (the .bt-compact nudges are NOT part of full).
+     Full = the tagline on two lines (.tag-2line, line-height 1.8) at the base
+     title margin-top 6u; every value below is design8's own calc product at
+     .58. The desktop CSS above is untouched. */
+  .bb-body{gap:11.6px;padding:16.24px 4.64px;}
+  .bb-center{gap:0;}
+  .bb-left{flex:0 0 66px;min-width:0;}
+  .bb-moon{width:23.2px;margin:0 auto;}
+  .bb-right{flex:0 0 66px;min-width:0;align-items:center;text-align:center;}
+  .bb-recrow{gap:3.48px;font-size:6.38px;letter-spacing:2px;}
+  .bb-rec{width:4.64px;height:4.64px;}
+  .bb-time{margin-top:1.16px;font-size:22.04px;}
+  .bb-curfew{font-size:6.67px;letter-spacing:.58px;}
+  /* two-line alert: wrap the shared string inside the centered column */
+  .bb-tag{max-width:170px;font-size:8.12px;letter-spacing:2.9px;
+    line-height:1.8;white-space:normal;}
+  .bb-warn{width:8px;height:7px;}
+  .bb-titlewrap{line-height:1.1;}
+  .bb-title{margin-top:3.48px;font-size:35.96px;letter-spacing:1.16px;
+    line-height:1.1;text-shadow:none;
+    animation:bbPowerCycle 5.2s linear infinite;}
+  .bb-glow{display:block;font-size:35.96px;letter-spacing:1.16px;line-height:1.1;}
+  .bb-glow-a{text-shadow:0 0 6px var(--bb-neon),0 0 18px var(--bb-neon),
+    0 0 44px rgba(255,232,26,.75);animation:bbGlowA 2.4s ease-in-out infinite;}
+  .bb-glow-b{opacity:0;text-shadow:0 0 10px var(--bb-neon),0 0 32px var(--bb-neon),
+    0 0 74px rgba(255,232,26,.95);animation:bbGlowB 2.4s ease-in-out infinite;}
   .bb-title::before,.bb-title::after{mix-blend-mode:normal;}
   .bb-title::before{animation:bbGlitchWholeA 3.2s steps(1,end) infinite;}
   .bb-title::after{animation:bbGlitchWholeB 3.2s steps(1,end) infinite;}
-  .bb-marquee{margin-top:6px;}
-  .bb-marq span{font-size:7px;}
-  .bb-hud{width:12px;height:12px;}
+  .bb-marquee{margin-top:4.64px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);}
+  .bb-marq span{font-size:7.83px;letter-spacing:2.32px;}
+  .bb-hud{width:13.92px;height:13.92px;}
   .bb-elapsed-ms{display:none;}
   .bb-elapsed-coarse{display:inline;}
 }
