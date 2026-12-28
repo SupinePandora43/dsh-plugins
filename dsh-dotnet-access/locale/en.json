@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Dotnet access",
+    "description": "Grants sandboxed agent commands read-write access to the dotnet template engine cache (~/.templateengine) and the dotnet data directory (~/.local/share/dotnet) so template installs and run-file artifacts work under every confinement mode. Linux only; chains into dsh-nuget-access and dsh-nvrun when they are installed."
+  }
+}

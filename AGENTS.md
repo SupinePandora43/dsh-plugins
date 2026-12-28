@@ -36,3 +36,8 @@ README anyway — a slightly stale README is worse than a redundant one.
   increasing with every iteration the user requests (e.g.
   `bedtime-banner-designs/design1`). A new iteration always takes the next
   number; never overwrite a previous design folder.
+- Design folders are a **visual reference, not a binding implementation spec**.
+  When a design's details look flawed (a stray margin, an odd offset), apply
+  implementation judgment instead of copying the flaw — and don't open a new
+  design iteration for it. Reserve numbered folders for visual iterations the
+  user explicitly requests.

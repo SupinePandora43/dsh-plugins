@@ -1,0 +1,18 @@
+# Dotnet access: the official sandbox provider keeps policy and lifecycle;
+# this bundle supplies only the runner seam, which adds the dotnet template
+# engine cache (~/.templateengine) and the dotnet data directory
+# (~/.local/share/dotnet) to the provider's confinement profile as read-write
+# grants. When dsh-nuget-access is installed, the runner chains into it so the
+# NuGet cache grants survive (nuget-access in turn chains into dsh-nvrun, so
+# the GPU device grants survive too). Cordis patches from different bundles do
+# not merge per key — the bundle applied last wins on these keys — so enable
+# this bundle AFTER dsh-nuget-access (and dsh-nvrun before that).
+- id: sandbox
+  config:
+    runnerCommand:
+      - !!js process.execPath
+      - !!js ctx.profileContext.dir + '/node_modules/@supinepandora43/dsh-dotnet-access/runner.js'
+    runnerFailureSignatures:
+      - 'dsh-dotnet-runner:'
+      - 'dsh-nuget-runner:'
+      - 'dsh-gpu-runner:'
