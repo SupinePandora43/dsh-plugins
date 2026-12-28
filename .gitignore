@@ -1,2 +1,7 @@
 # Untracked logo/icon review scratch (preview sheets, candidate renders)
 .logo-review/
+# Machine-generated scratch
+.pnpm-store/
+.chrome-tmp/
+node_modules
+.scratch

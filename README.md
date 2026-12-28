@@ -10,6 +10,7 @@ A monorepo of DSH plugin bundles — one self-contained plugin per top-level fol
 | --- | --- | --- | --- |
 | [`dsh-mobile-enter-newline`](dsh-mobile-enter-newline) | [`@supinepandora43/dsh-mobile-enter-newline`](https://www.npmjs.com/package/@supinepandora43/dsh-mobile-enter-newline) | On Android/iOS browsers, pressing **Enter** in the message composer inserts a line break instead of sending. Desktop, Ctrl/Cmd+Enter, send button, and IME composition are unaffected. | Web GUI (client plugin) |
 | [`dsh-nuget-access`](dsh-nuget-access) | [`@supinepandora43/dsh-nuget-access`](https://www.npmjs.com/package/@supinepandora43/dsh-nuget-access) | Grants every sandboxed agent command read-write access to the user's NuGet cache (`~/.nuget`, …) under every confinement mode, via the sandbox `runnerCommand` seam. Linux only. | Sandbox runner (host bundle) |
+| [`dsh-bedtime-banner`](dsh-bedtime-banner) | [`@supinepandora43/dsh-bedtime-banner`](https://www.npmjs.com/package/@supinepandora43/dsh-bedtime-banner) | Flashes an animated neon FNAF: Security Breach-style warning banner across the top of the Web GUI during the bedtime window (23:00–06:00 local by default; `bedtimeStart` / `bedtimeEnd` row config). Confined to the session chat column (never overlays the sidebar or right editor; hidden on any other main panel). Never blocks input on desktop or mobile: ignores pointers, hides while a dialog is open. | Web GUI (client plugin) |
 
 ## Install
 
@@ -27,6 +28,17 @@ Then enable the plugin on the Plugins page (or via your plugin manager).
 
 - **dsh-mobile-enter-newline**: `dsh plugin add @supinepandora43/dsh-mobile-enter-newline`,
   then refresh the Web GUI.
+- **dsh-bedtime-banner**: `dsh plugin add @supinepandora43/dsh-bedtime-banner`,
+  then refresh the Web GUI. The curfew window is row config
+  (`bedtimeStart` / `bedtimeEnd`, 24-hour `HH:MM`, default `23:00`–`06:00`)
+  with a settings form on the Plugins page — saves apply live, no reload; the
+  same keys can also be set in a profile patch layer and picked up on the next
+  page load — see
+  [Configuration](dsh-bedtime-banner/README.md#configuration). The banner copy
+  follows the GUI Language preference, or can be pinned with the `locale`
+  setting (`auto`, `en`, `ru`). The banner is session-chat-only: it hides
+  whenever a main panel other than the conversation view is open (settings,
+  plugin manager, pinned panels) and returns with the chat.
 - **dsh-nuget-access**: `dsh plugin add @supinepandora43/dsh-nuget-access`.
   If `dsh-nvrun` is installed, enable this bundle *after* it (see the
   [coexistence notes](dsh-nuget-access/README.md#coexistence-with-dsh-nvrun)).

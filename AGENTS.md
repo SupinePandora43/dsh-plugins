@@ -31,3 +31,8 @@ README anyway — a slightly stale README is worse than a redundant one.
   `NuGet cache access: …`, `Mobile Enter newline: …`.
 - Do not publish to npm or create/modify remote repositories unless the user
   explicitly asks in the current conversation.
+- Design iterations (any visual/design work, not just plugins): each iteration
+  lives in its own numbered folder, `<topic>-designs/design0`, `design1`, …
+  increasing with every iteration the user requests (e.g.
+  `bedtime-banner-designs/design1`). A new iteration always takes the next
+  number; never overwrite a previous design folder.

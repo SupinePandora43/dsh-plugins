@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH Web Plugin — Bedtime Warning Banner · Design Preview</title>
+<style>
+  :root{
+    --neon:#FFE81A; --haz:#FFD400; --core:#FFFDE8; --mag:#FF2D95; --cyn:#00E5FF;
+    --void:#040407; --panel:#0d0f14; --line:#232733; --txt:#c7d0e0; --dim:#8b93a7;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    background:
+      radial-gradient(90% 60% at 50% 0%, #101018 0%, var(--void) 60%),
+      var(--void);
+    color:var(--txt);
+    font:400 15px/1.55 system-ui, "Segoe UI", sans-serif;
+    padding:34px 20px 60px;
+  }
+  .wrap{ max-width:1120px; margin:0 auto; display:flex; flex-direction:column; gap:44px; }
+
+  /* ============ page header ============ */
+  .pg-head{ text-align:center; }
+  .pg-kicker{
+    display:inline-block; font:700 12px/1 "DejaVu Sans Mono",monospace; letter-spacing:4px;
+    color:#111; background:var(--haz); padding:7px 14px; border-radius:4px;
+    box-shadow:0 0 18px rgba(255,212,0,.55);
+  }
+  .pg-head h1{
+    margin:16px 0 6px; font:900 40px/1.1 "Adwaita Sans","DejaVu Sans",sans-serif; letter-spacing:1px;
+    color:var(--core);
+    text-shadow:0 0 8px var(--neon), 0 0 26px rgba(255,232,26,.8), 0 0 60px rgba(255,232,26,.5);
+  }
+  .pg-head p{ margin:0 auto; max-width:760px; color:var(--dim); font-size:15px; }
+  .pg-head p b{ color:var(--neon); font-weight:600; }
+
+  .sec-title{
+    display:flex; align-items:center; gap:12px; margin:0 0 14px;
+    font:700 13px/1 "DejaVu Sans Mono",monospace; letter-spacing:3px; color:var(--neon);
+  }
+  .sec-title::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,232,26,.5), transparent); }
+  .sec-note{ margin:-6px 0 16px; color:var(--dim); font-size:13.5px; }
+
+  /* ============ the banner component ============ */
+  .bt{
+    --u:1;
+    position:relative; overflow:hidden; border-radius:10px; isolation:isolate;
+    background:radial-gradient(120% 95% at 50% 42%, #17170d 0%, #0a0a11 55%, #040407 100%);
+    box-shadow:0 0 0 1px rgba(255,232,26,.25), 0 10px 40px rgba(0,0,0,.65), 0 0 34px rgba(255,232,26,.14);
+  }
+  .bt-hz{
+    position:absolute; left:0; right:0; height:calc(14px*var(--u)); z-index:3;
+    background:repeating-linear-gradient(45deg, var(--haz) 0 calc(14px*var(--u)), #0B0B0B calc(14px*var(--u)) calc(28px*var(--u)));
+    animation:hzFlash 1.6s steps(2,end) infinite, hzSlideR 2.4s linear infinite;
+  }
+  .bt-hz-t{ top:0; box-shadow:0 calc(2px*var(--u)) 0 var(--neon); }
+  .bt-hz-b{ bottom:0; box-shadow:0 calc(-2px*var(--u)) 0 var(--neon);
+    animation:hzFlash 1.6s steps(2,end) infinite, hzSlideL 2.4s linear infinite; }
+  @keyframes hzFlash{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(.68); } }
+  @keyframes hzSlideR{ from{ background-position:0 0; } to{ background-position:calc(39.6px*var(--u)) 0; } }
+  @keyframes hzSlideL{ from{ background-position:0 0; } to{ background-position:calc(-39.6px*var(--u)) 0; } }
+
+  .bt-grid{
+    position:absolute; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(255,232,26,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,232,26,.05) 1px, transparent 1px);
+    background-size:calc(34px*var(--u)) calc(34px*var(--u));
+  }
+  .bt-scan{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,232,26,.055) 0 1px, transparent 1px calc(4px*var(--u)));
+    animation:scanDrift 6s linear infinite;
+  }
+  @keyframes scanDrift{ to{ background-position:0 calc(8px*var(--u)); } }
+
+  .bt-row{
+    position:relative; z-index:1; display:flex; align-items:center;
+    gap:calc(20px*var(--u)); padding:calc(28px*var(--u)) calc(32px*var(--u));
+  }
+  .bt-moon{
+    flex:0 0 calc(150px*var(--u)); width:calc(64px*var(--u)); margin:0 auto; display:block;
+    filter:drop-shadow(0 0 calc(9px*var(--u)) rgba(255,232,26,.85));
+    animation:moonPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes moonPulse{ 0%,100%{ opacity:.92; } 50%{ opacity:1; filter:drop-shadow(0 0 calc(16px*var(--u)) rgba(255,232,26,1)); } }
+
+  .bt-mid{ flex:1 1 auto; min-width:0; text-align:center; }
+  .bt-tag{
+    font:700 calc(14px*var(--u))/1 "DejaVu Sans Mono",monospace;
+    letter-spacing:calc(5px*var(--u)); color:var(--neon);
+    text-shadow:0 0 10px rgba(255,232,26,.7);
+    white-space:normal;
+  }
+  .bt-tag.tag-2line{ line-height:1.8; }
+  .bt-title{
+    position:relative; display:inline-block; margin-top:calc(6px*var(--u)); white-space:nowrap;
+    font:900 calc(62px*var(--u))/1.1 "Adwaita Sans","DejaVu Sans",sans-serif;
+    letter-spacing:calc(2px*var(--u)); color:var(--core);
+    text-shadow:0 0 calc(6px*var(--u)) var(--neon), 0 0 calc(18px*var(--u)) var(--neon), 0 0 calc(44px*var(--u)) rgba(255,232,26,.75);
+    animation:glowPulse 2.4s ease-in-out infinite, powerCycle 5.2s linear infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{ text-shadow:0 0 6px var(--neon), 0 0 18px var(--neon), 0 0 44px rgba(255,232,26,.75); }
+    50%{ text-shadow:0 0 10px var(--neon), 0 0 32px var(--neon), 0 0 74px rgba(255,232,26,.95); }
+  }
+  .bt-title::before, .bt-title::after{
+    content:attr(data-text); position:absolute; inset:0; pointer-events:none; opacity:0;
+    mix-blend-mode:screen;
+  }
+  .bt-title::before{ color:var(--mag); animation:glitchA 3.2s steps(1,end) infinite; }
+  .bt-title::after{ color:var(--cyn); animation:glitchB 3.2s steps(1,end) infinite; }
+  @keyframes powerCycle{
+    0%, 40%{ opacity:1; filter:none; }
+    41%{ opacity:.08; filter:none; }
+    43%{ opacity:1; filter:brightness(1.7); }
+    45%{ opacity:.08; filter:none; }
+    47%{ opacity:1; filter:brightness(1.35); }
+    49%, 100%{ opacity:1; filter:none; }
+  }
+  @keyframes glitchA{
+    0%, 6.9%, 12.1%, 45.9%, 48.1%, 100%{ opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    7%{ opacity:.8; transform:translate(-4px,-2px); clip-path:inset(10% 0 56% 0); }
+    9.5%{ opacity:.8; transform:translate(3px,1px); clip-path:inset(58% 0 6% 0); }
+    46%{ opacity:.65; transform:translate(-3px,2px); clip-path:inset(36% 0 36% 0); }
+  }
+  @keyframes glitchB{
+    0%, 7.4%, 11.6%, 46.4%, 49.1%, 100%{ opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    7.5%{ opacity:.8; transform:translate(4px,2px); clip-path:inset(52% 0 12% 0); }
+    10%{ opacity:.8; transform:translate(-3px,-1px); clip-path:inset(8% 0 64% 0); }
+    46.5%{ opacity:.65; transform:translate(3px,-2px); clip-path:inset(30% 0 44% 0); }
+  }
+  .bt-marq{ overflow:hidden; margin-top:calc(8px*var(--u));
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .bt-marq-in{ display:inline-flex; white-space:nowrap; animation:marq 16s linear infinite; }
+  .bt-marq-in span{
+    font:400 calc(13.5px*var(--u))/1 "DejaVu Sans Mono",monospace;
+    letter-spacing:calc(4px*var(--u)); color:rgba(255,232,26,.92);
+    padding-right:calc(30px*var(--u));
+  }
+  @keyframes marq{ to{ transform:translateX(-50%); } }
+
+  .bt-clock{ flex:0 0 calc(150px*var(--u)); text-align:right; font-family:"DejaVu Sans Mono",monospace; }
+  .bt-rec{
+    display:flex; justify-content:flex-end; align-items:center; gap:calc(6px*var(--u));
+    font:700 calc(11px*var(--u))/1 "DejaVu Sans Mono",monospace; letter-spacing:2px; color:#FF6B6B;
+  }
+  .bt-recdot{
+    width:calc(8px*var(--u)); height:calc(8px*var(--u)); border-radius:50%;
+    background:#FF3B3B; box-shadow:0 0 8px #FF3B3B; animation:blink 1s steps(1,end) infinite;
+  }
+  .bt-time{
+    margin-top:calc(2px*var(--u));
+    font:700 calc(38px*var(--u))/1.1 "DejaVu Sans Mono",monospace; color:var(--core);
+    text-shadow:0 0 10px rgba(255,232,26,.9), 0 0 26px rgba(255,232,26,.55);
+  }
+  .bt-colon{ /* steady — HH:MM only, no seconds, no blink */ }
+  .bt-curfew{ font:400 calc(11.5px*var(--u))/1 "DejaVu Sans Mono",monospace; letter-spacing:calc(1.5px*var(--u)); color:rgba(255,232,26,.85); }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .bt .cn{ position:absolute; width:calc(24px*var(--u)); height:calc(24px*var(--u)); z-index:4; opacity:.95; }
+  .bt-cn-tl{ top:calc(22px*var(--u)); left:calc(14px*var(--u)); border-top:3px solid var(--neon); border-left:3px solid var(--neon); }
+  .bt-cn-tr{ top:calc(22px*var(--u)); right:calc(14px*var(--u)); border-top:3px solid var(--neon); border-right:3px solid var(--neon); }
+  .bt-cn-bl{ bottom:calc(22px*var(--u)); left:calc(14px*var(--u)); border-bottom:3px solid var(--neon); border-left:3px solid var(--neon); }
+  .bt-cn-br{ bottom:calc(22px*var(--u)); right:calc(14px*var(--u)); border-bottom:3px solid var(--neon); border-right:3px solid var(--neon); }
+
+  /* ============ fake DSH GUI mock ============ */
+  .gui{
+    position:relative; border:1px solid var(--line); border-radius:14px; background:var(--panel);
+    overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.65);
+  }
+  .gui-bar{
+    display:flex; align-items:center; gap:8px; padding:11px 14px;
+    background:#12141a; border-bottom:1px solid var(--line);
+  }
+  .dot{ width:11px; height:11px; border-radius:50%; }
+  .dot.r{ background:#ff5f57; } .dot.y{ background:#febc2e; } .dot.g{ background:#28c840; }
+  .gui-title{ margin-left:10px; color:var(--dim); font:500 13px/1 system-ui; letter-spacing:.4px; }
+  .gui-body{ position:relative; display:flex; flex-direction:column; gap:12px; padding:18px; }
+  .msg{ max-width:74%; padding:10px 14px; border-radius:12px; font-size:14px; line-height:1.5; }
+  .msg.agent{ align-self:flex-start; background:#151a22; border:1px solid #232a36; color:var(--txt); }
+  .msg.user{ align-self:flex-end; background:#1d2433; border:1px solid #2c3547; color:#dfe6f5; }
+  .gui-composer{
+    display:flex; align-items:center; gap:10px; padding:12px 14px;
+    border-top:1px solid var(--line); background:#10131a;
+  }
+  .gui-input{
+    flex:1; padding:10px 12px; border-radius:10px; border:1px solid #2a3040; background:#0b0d12;
+    color:#aab3c5; font-size:14px;
+  }
+  .gui-send{
+    border:none; border-radius:10px; padding:10px 16px; background:var(--haz);
+    color:#111; font:700 13px system-ui; cursor:pointer;
+  }
+
+  /* banner as non-blocking overlay on top of the conversation */
+  .bt-layer{ position:absolute; top:0; left:0; right:0; z-index:5; pointer-events:none; }
+  .bt-layer .bt{ border-radius:0 0 12px 12px; }
+
+
+  .stage-mobile .bt-row{ padding-left:calc(8px*var(--u)); padding-right:calc(8px*var(--u)); }
+  .stage-mobile .bt-moon{ flex:0 0 66px; width:calc(40px*var(--u)); margin:0 auto; display:block; }
+  .stage-mobile .bt-clock{ flex:0 0 66px; text-align:center; }
+  .stage-mobile .bt-curfew{ letter-spacing:calc(1px*var(--u)); }
+
+  /* two phones side by side (tagline variants) */
+  .phone-row{ display:flex; gap:26px; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
+  .phone-short .gui-body{ padding-top:106px; }
+  .phone-tall .gui-body{ padding-top:132px; }
+
+  /* ============ stages ============ */
+  .stage{ position:relative; }
+  .stage-desktop .gui{ width:920px; margin:0 auto; }
+  .stage-desktop .gui-body{ min-height:430px; padding-top:228px; }
+  .stage-mobile .phone{
+    width:392px; margin:0 auto; border:1px solid #2b3040; border-radius:26px; background:#000;
+    padding:10px; box-shadow:0 24px 70px rgba(0,0,0,.7);
+  }
+  .stage-mobile .phone .gui{ border-radius:18px; }
+  .stage-mobile .bt{ --u:.58; }
+  .stage-mobile .gui-body{ min-height:340px; padding-top:118px; }
+  .stage-mobile .msg{ max-width:82%; font-size:13px; }
+
+  .anno-row{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+  .anno{
+    font:600 12px/1 "DejaVu Sans Mono",monospace; letter-spacing:1px; color:var(--neon);
+    border:1px dashed rgba(255,232,26,.55); border-radius:999px; padding:8px 13px;
+    background:rgba(255,232,26,.06);
+  }
+  .anno b{ color:var(--core); }
+  .anno.outline{ border-style:solid; }
+
+  /* anatomy callouts */
+  .stage-anatomy .bt{ --u:1.12; }
+  .anatomy-wrap{ position:relative; width:1060px; margin:0 auto; }
+  .pin{
+    position:absolute; z-index:6; width:26px; height:26px; border-radius:50%;
+    background:var(--haz); color:#111; font:900 14px/26px system-ui; text-align:center;
+    box-shadow:0 0 12px rgba(255,212,0,.8);
+  }
+  .legend{
+    width:1060px; margin:18px auto 0; display:grid; grid-template-columns:1fr 1fr; gap:10px 26px;
+    font-size:13.5px; color:var(--dim);
+  }
+  .legend div b{ color:var(--neon); font-family:"DejaVu Sans Mono",monospace; margin-right:8px; }
+
+  /* compact mobile: keeps the short design4-A stack. No grid/extra rows — the
+     banner row's align-items:center vertically centers both columns; the residual
+     8px glyph-band offset (tag/marquee stack vs rec/curfew stack) is compensated
+     with a relative nudge, so BED TIME lands on the clock digits' line with no
+     height cost. Measured on the 392px mock: title center 145.5 vs time 153.5. */
+  .bt-compact .bt-title{ top:calc(13.8px*var(--u)); }
+  /* desktop curfew-center variant: stretch clock rows to the fixed column width,
+     then center each line so CURFEW sits centered under the digital clock */
+  .stage-curcenter .bt-clock{ align-items:stretch; }
+  .stage-curcenter .bt-rec{ justify-content:center; }
+  .stage-curcenter .bt-time,
+  .stage-curcenter .bt-curfew{ text-align:center; }
+
+  /* ============ specs ============ */
+  .specs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; }
+  .card{
+    border:1px solid var(--line); border-radius:12px; background:#0b0d12; padding:18px 18px 16px;
+  }
+  .card h3{
+    margin:0 0 12px; font:700 12px/1 "DejaVu Sans Mono",monospace; letter-spacing:3px; color:var(--neon);
+  }
+  .swatches{ display:flex; gap:10px; flex-wrap:wrap; }
+  .sw{ width:86px; }
+  .sw i{ display:block; height:44px; border-radius:8px; border:1px solid rgba(255,255,255,.14); }
+  .sw span{ display:block; margin-top:6px; font:400 10.5px/1.3 "DejaVu Sans Mono",monospace; color:var(--dim); }
+  .card ul{ margin:0; padding-left:18px; display:flex; flex-direction:column; gap:7px; }
+  .card li{ font-size:13.5px; }
+  .card li b{ color:var(--core); }
+  .card code{
+    font:400 12px/1.5 "DejaVu Sans Mono",monospace; color:var(--neon);
+    background:rgba(255,232,26,.08); padding:1px 5px; border-radius:4px;
+  }
+  .card pre{
+    margin:10px 0 0; padding:12px; border-radius:8px; background:#07080c; border:1px solid #1c212c;
+    font:400 12px/1.6 "DejaVu Sans Mono",monospace; color:#9fb0c8; overflow-x:auto;
+  }
+  .card pre b{ color:var(--neon); font-weight:400; }
+
+  footer{ text-align:center; color:#5b627982; font-size:12.5px; }
+  footer b{ color:var(--dim); }
+
+  /* ============ screenshot isolation mode (?view=desktop|mobile|anatomy) ============ */
+  body.shot{ padding:24px; background:var(--void); }
+  body.shot .pg-head, body.shot .pg-specs, body.shot footer, body.shot .sec-note{ display:none; }
+  body.shot .stage{ display:none; }
+  body.shot .stage.on{ display:block; }
+  body.shot .sec-title{ justify-content:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="pg-head">
+    <span class="pg-kicker">DSH WEB PLUGIN · DESIGN PREVIEW</span>
+    <h1>BEDTIME WARNING BANNER</h1>
+    <p>Neon / cyberpunk <b>yellow-on-black</b> alert strip in the spirit of <b>FNAF: Security Breach</b>.
+       Fires inside your configured bedtime window. Drawn here as a mock —
+       <b>zero blocking</b> on desktop and mobile: the strip is a <b>pointer-events:&nbsp;none</b> overlay.</p>
+  </header>
+
+  <!-- ================= BASE — DESKTOP ================= -->
+  <section class="stage stage-desktop" data-view="desktop-right">
+    <h2 class="sec-title">01 · DESKTOP — BASE · CURFEW RIGHT</h2>
+    <p class="sec-note">Curfew elapsed stopwatch in <b>MM:SS.SSS</b> on desktop (ms digits tick live), right-aligned under the clock — the current alignment. <b>BED TIME</b> is <b>nowrap</b> in every layout.</p>
+    <div class="gui">
+      <div class="gui-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="gui-title">dsh — web · session: pizzaplex-night-shift</span></div>
+      <div class="gui-body">
+        <div class="bt-layer"><div data-banner></div></div>
+        <div class="msg agent">Night shift is winding down. Last build is green — shipping the patch in the morning.</div>
+        <div class="msg user">Nice. What about the curfew check?</div>
+        <div class="msg agent">Armed. The banner above will nag you from 23:00 until you power down. It never steals focus, never traps the pointer, and steps aside when a modal is open.</div>
+      </div>
+      <div class="gui-composer">
+        <div class="gui-input">Message the agent…  (try typing — the banner ignores you)</div>
+        <button class="gui-send" type="button">SEND</button>
+      </div>
+    </div>
+    <div class="anno-row">
+      <span class="anno outline">base: <b>&#9888; both ends + REC right</b></span>
+      <span class="anno">overlay: <b>pointer-events: none</b> — hit-area is zero</span>
+      <span class="anno">slot: <b>shell.overlay</b></span>
+    </div>
+  </section>
+
+  <!-- ================= DESKTOP — CURFEW CENTER ================= -->
+  <section class="stage stage-desktop stage-curcenter" data-view="desktop-center">
+    <h2 class="sec-title">02 · DESKTOP — CURFEW CENTER VARIANT</h2>
+    <p class="sec-note">Same banner, second alignment: the <b>CURFEW MM:SS.SSS</b> line centered under the digital clock instead of right-aligned.</p>
+    <div class="gui">
+      <div class="gui-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="gui-title">dsh — web · session: pizzaplex-night-shift</span></div>
+      <div class="gui-body">
+        <div class="bt-layer"><div data-banner></div></div>
+        <div class="msg agent">Night shift is winding down. Last build is green — shipping the patch in the morning.</div>
+        <div class="msg user">Nice. What about the curfew check?</div>
+        <div class="msg agent">Armed. The banner above will nag you from 23:00 until you power down. It never steals focus, never traps the pointer, and steps aside when a modal is open.</div>
+      </div>
+      <div class="gui-composer">
+        <div class="gui-input">Message the agent…  (try typing — the banner ignores you)</div>
+        <button class="gui-send" type="button">SEND</button>
+      </div>
+    </div>
+    <div class="anno-row">
+      <span class="anno outline">variant 2: <b>CURFEW centered</b></span>
+      <span class="anno">same <b>pointer-events: none</b> overlay</span>
+      <span class="anno">slot: <b>shell.overlay</b></span>
+    </div>
+  </section>
+
+  <!-- ================= MOBILE — TAGLINE VARIANTS ================= -->
+  <section class="stage stage-mobile" data-view="mobile">
+    <h2 class="sec-title">03 · MOBILE — TAGLINE VARIANTS: COMPACT / FULL</h2>
+    <p class="sec-note">Both design4 variants, renamed and saved: <b>compact</b> (A — <b>&#9888; SYSTEM ALERT &#9888;</b>) and <b>full</b> (B — <b>&#9888; SYSTEM ALERT &#9888;</b> / <b>CURFEW PROTOCOL</b> on line 2). In <b>compact</b>, <b>BED TIME</b> and the digital clock share the same line: the banner row vertically centers both columns, so the title sits on the clock's vertical center — at zero extra height, compact stays the short variant. <b>BED TIME</b> is nowrap in every variant.</p>
+    <div class="phone-row">
+      <div class="phone phone-short">
+        <div class="gui">
+          <div class="gui-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="gui-title">dsh — mobile · compact</span></div>
+          <div class="gui-body">
+            <div class="bt-layer"><div data-banner data-bt="compact"></div></div>
+            <div class="msg agent">Curfew window is open. Tap-through enabled — the strip is decoration, not a wall.</div>
+            <div class="msg user">ok ok, going to charge 🌙</div>
+          </div>
+          <div class="gui-composer">
+            <div class="gui-input">Message…</div>
+            <button class="gui-send" type="button">➤</button>
+          </div>
+        </div>
+      </div>
+      <div class="phone phone-tall">
+        <div class="gui">
+          <div class="gui-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="gui-title">dsh — mobile · full</span></div>
+          <div class="gui-body">
+            <div class="bt-layer"><div data-banner data-bt="full"></div></div>
+            <div class="msg agent">Curfew window is open. Tap-through enabled — the strip is decoration, not a wall.</div>
+            <div class="msg user">ok ok, going to charge 🌙</div>
+          </div>
+          <div class="gui-composer">
+            <div class="gui-input">Message…</div>
+            <button class="gui-send" type="button">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="anno-row">
+      <span class="anno outline">compact — <b>BED TIME</b> on the clock line</span>
+      <span class="anno outline">full — tagline wraps to 2 lines</span>
+      <span class="anno">same --u scale · same tap-through</span>
+    </div>
+  </section>
+
+  <!-- ================= ANATOMY ================= -->
+  <section class="stage stage-anatomy" data-view="anatomy">
+    <h2 class="sec-title">04 · ANATOMY — WHAT GLOWS, WHAT FLASHES</h2>
+    <div class="anatomy-wrap">
+      <div data-banner></div>
+      <span class="pin" style="top:6px; left:8%;">1</span>
+      <span class="pin" style="top:38%; left:10%;">2</span>
+      <span class="pin" style="top:12%; left:36%;">3</span>
+      <span class="pin" style="top:40%; left:50%;">4</span>
+      <span class="pin" style="top:74%; left:50%;">5</span>
+      <span class="pin" style="top:20%; left:88%;">6</span>
+      <span class="pin" style="bottom:8px; right:2%;">7</span>
+    </div>
+    <div class="legend">
+      <div><b>1</b> Hazard tape — diagonal yellow/black, brightness flash @1.6s</div>
+      <div><b>2</b> Neon grid + drifting scanlines (CRT feel)</div>
+      <div><b>3</b> Crescent moon — glow pulse @2.4s</div>
+      <div><b>4</b> “BED TIME” — glow pulse + RGB-split glitch slices @3.2s</div>
+      <div><b>5</b> Marquee ticker — 16s seamless loop</div>
+      <div><b>6</b> Digital clock — REC dot blink @1s, time colon steady</div>
+      <div><b>7</b> HUD corner brackets — framing</div>
+    </div>
+  </section>
+
+  <!-- ================= SPECS ================= -->
+  <section class="pg-specs">
+    <h2 class="sec-title">05 · BUILD SPEC (WHAT THE PLUGIN WILL DO)</h2>
+    <div class="specs">
+      <div class="card">
+        <h3>PALETTE</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#FFE81A; box-shadow:0 0 14px #FFE81A"></i><span>#FFE81A neon yellow</span></div>
+          <div class="sw"><i style="background:#FFD400"></i><span>#FFD400 hazard tape</span></div>
+          <div class="sw"><i style="background:#FFFDE8"></i><span>#FFFDE8 core white</span></div>
+          <div class="sw"><i style="background:#FF2D95"></i><span>#FF2D95 glitch magenta</span></div>
+          <div class="sw"><i style="background:#00E5FF"></i><span>#00E5FF glitch cyan</span></div>
+          <div class="sw"><i style="background:#08080C"></i><span>#08080C void black</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>NON-BLOCKING GUARANTEES</h3>
+        <ul>
+          <li>Root strip is <code>position:fixed/absolute</code> + <code>pointer-events:none</code> — <b>zero hit area</b>, desktop &amp; mobile.</li>
+          <li>Only optional element that takes pointers is a <b>dismiss chip</b> (44px target); everything else is see-through to input.</li>
+          <li>No focus trap, no scroll lock, no <code>preventDefault</code>; composer and all controls stay live.</li>
+          <li>Hidden automatically while a modal/dialog is open so it never masks critical UI.</li>
+          <li><code>role="alert"</code> + <code>aria-live="polite"</code>; text routed through the Client locale service.</li>
+          <li><code>prefers-reduced-motion: reduce</code> → every animation stops, static neon frame remains.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>PLUGIN WIRING (DSH)</h3>
+        <ul>
+          <li>Web client plugin: <code>dsh.client</code> manifest, lazy factory, React from the browser module table.</li>
+          <li>Injected into <code>shell.overlay</code> via <code>ctx.slots.inject</code> / <code>ctx.slots.register</code>.</li>
+          <li>Timers/listeners registered in <code>apply</code> with <code>ctx.effect</code>/<code>ctx.on</code> and cleaned up on unmount.</li>
+          <li>Bedtime window from Config (default <b>23:00–06:00</b> local); banner mounts only inside the window.</li>
+          <li>Curfew line = live stopwatch of elapsed time since bedtime start (Config start, default <b>23:00</b>): <b>MM:SS.SSS</b> on desktop variants (ms digits tick @~47&nbsp;ms), <b>MM:SS</b> on mobile; clock label stays <b>HH:MM</b> — no seconds.</li>
+        </ul>
+        <pre><b>/* the whole trick */</b>
+.bedtime-banner {
+  position: absolute; inset: 0 0 auto 0;
+  <b>pointer-events: none;</b>   /* inputs pass through */
+  z-index: 40;             /* below modals */
+}</pre>
+      </div>
+      <div class="card">
+        <h3>MOTION INVENTORY</h3>
+        <ul>
+          <li><b>glowPulse</b> 2.4s ease-in-out — title + moon neon breathing</li>
+          <li><b>hzFlash</b> 1.6s steps(2) — hazard tape brightness</li>
+          <li><b>glitchA/B</b> 3.2s steps(1) — magenta/cyan slice separation</li>
+          <li><b>scanDrift</b> 6s linear — scanline crawl</li>
+          <li><b>marq</b> 16s linear — ticker loop</li>
+          <li><b>hzSlide</b> 2.4s linear — hazard tape drifts; top/bottom opposite</li>
+          <li><b>powerCycle</b> 5.2s — BED TIME sign flickers off/on with flash</li>
+          <li><b>blink</b> 1s steps(1) — REC dot only; time colon steady</li>
+          <li><b>elapsed</b> desktop curfew ms digits refresh @~47&nbsp;ms (stopwatch)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Design mock only — this file draws the banner; the plugin itself is not installed. · <b>bedtime-banner-designs/design5/</b></footer>
+</div>
+
+<template id="bannerTpl">
+  <div class="bt" role="alert" aria-live="polite">
+    <div class="bt-hz bt-hz-t"></div>
+    <div class="bt-grid"></div>
+    <div class="bt-scan"></div>
+    <div class="bt-row">
+      <svg class="bt-moon" viewBox="0 0 72 72" aria-hidden="true">
+        <mask id="bm"><circle cx="36" cy="36" r="26" fill="#fff"/><circle cx="47" cy="27" r="23" fill="#000"/></mask>
+        <circle cx="36" cy="36" r="26" fill="#FFE81A" mask="url(#bm)"/>
+        <g stroke="#FFE81A" stroke-width="2.4" stroke-linecap="round">
+          <path d="M62 12 v8 M58 16 h8"/><path d="M10 58 v6 M7 61 h6"/>
+        </g>
+      </svg>
+      <div class="bt-mid">
+        <div class="bt-tag">&#9888; SYSTEM ALERT // CURFEW PROTOCOL &#9888;</div>
+        <div class="bt-title" data-text="BED TIME">BED TIME</div>
+        <div class="bt-marq"><div class="bt-marq-in">
+          <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+          <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+        </div></div>
+      </div>
+      <div class="bt-clock">
+        <div class="bt-rec"><span class="bt-recdot"></span>REC</div>
+        <div class="bt-time">23<span class="bt-colon">:</span>54</div>
+        <div class="bt-curfew"><span class="bt-cur-label">CURFEW </span><span class="bt-elapsed">54:00</span></div>
+      </div>
+    </div>
+    <b class="cn bt-cn-tl"></b><b class="cn bt-cn-tr"></b><b class="cn bt-cn-bl"></b><b class="cn bt-cn-br"></b>
+    <div class="bt-hz bt-hz-b"></div>
+  </div>
+</template>
+
+<script>
+  var tpl = document.getElementById('bannerTpl');
+  var uid = 0;
+  document.querySelectorAll('[data-banner]').forEach(function (el) {
+    var frag = tpl.content.cloneNode(true);
+    /* unique ids per clone: cross-SVG url(#id) mask refs break on duplicates */
+    var n = ++uid;
+    frag.querySelectorAll('[id]').forEach(function (node) {
+      var oldId = node.id;
+      node.id = oldId + '-c' + n;
+      frag.querySelectorAll('[mask]').forEach(function (m) {
+        if (m.getAttribute('mask') === 'url(#' + oldId + ')') {
+          m.setAttribute('mask', 'url(#' + node.id + ')');
+        }
+      });
+    });
+    /* per-banner variations via data-bt on the placeholder */
+    var variant = el.getAttribute('data-bt');
+    if (variant) {
+      var tag = frag.querySelector('.bt-tag');
+      var root = frag.querySelector('.bt');
+      if (variant === 'compact') {
+        tag.textContent = '⚠ SYSTEM ALERT ⚠';
+        root.classList.add('bt-compact');
+      } else if (variant === 'full') {
+        tag.innerHTML = '⚠ SYSTEM ALERT ⚠<br>CURFEW PROTOCOL';
+        tag.classList.add('tag-2line');
+        root.classList.add('bt-full');
+      }
+    }
+    el.appendChild(frag);
+  });
+  /* simulated session clock: starts 23:54:00.000 and ticks live;
+     stopwatch = elapsed time since bedtime start (23:00 by default).
+     Desktop variants show MM:SS.SSS (ms digits tick); mobile/anatomy show MM:SS. */
+  var t0 = performance.now();
+  var START_MS = 54 * 60 * 1000; /* sim begins 54 min after the 23:00 bedtime start */
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function pad3(n){ return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+  function tick() {
+    var el0 = START_MS + (performance.now() - t0);
+    var secs = Math.floor(el0 / 1000);
+    var h = 23 + Math.floor(secs / 3600); if (h >= 24) h %= 24;
+    var t = pad2(h) + ':' + pad2(Math.floor(secs / 60) % 60);
+    document.querySelectorAll('.bt-time').forEach(function (el) {
+      if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; }
+    });
+    var mm = pad2(Math.floor(secs / 60));
+    var ss = pad2(secs % 60);
+    document.querySelectorAll('.bt-elapsed').forEach(function (el) {
+      var desktop = !!el.closest('.stage-desktop');
+      el.textContent = desktop ? mm + ':' + ss + '.' + pad3(Math.floor(el0) % 1000) : mm + ':' + ss;
+    });
+  }
+  tick();
+  setInterval(tick, 47);
+  var v = new URLSearchParams(location.search).get('view');
+  if (v) {
+    document.body.classList.add('shot');
+    document.querySelectorAll('.stage').forEach(function (s) {
+      if (s.dataset.view === v) s.classList.add('on');
+    });
+  }
+</script>
+</body>
+</html>

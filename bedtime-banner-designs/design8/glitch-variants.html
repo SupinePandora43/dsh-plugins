@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedtime Warning Banner — Glitch Variants · design8 · 2026.12.11</title>
+<!-- design8 · 2026.12.11 — glitch-implementation variants of the COMPACT
+     MOBILE banner, side by side for on-device A/B:
+       CONTROL  = current glitch (mix-blend-mode:screen + clip-path slices)
+       VARIANT A = solution 1 — blend group removed (normal compositing),
+                   clip-path slices KEPT. Isolates the blend-group cost.
+       VARIANT B = solution 2 — whole-copy opacity flash: NO clip-path at all
+                   (zero paint-property animation) and no blend mode.
+                   Isolates the clip-path repaint cost. A+B together = full fix.
+     Everything else (tape drift/flash, scanlines, glow crossfade, sign
+     flicker, ticker, moon, REC blink) is identical across the three banners.
+     Diagnostic: append ?freeze=<seconds> (e.g. ?freeze=0.24 = 240 ms into the
+     3.2 s glitch cycle) to pause every banner's glitch pseudo-elements mid-
+     burst so the slice/flash states can be inspected as stills. -->
+<style>
+  :root{
+    --neon:#FFE81A; --haz:#FFD400; --core:#FFFDE8; --mag:#FF2D95; --cyn:#00E5FF;
+    --void:#040407;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    background:
+      radial-gradient(90% 60% at 50% 0%, #101018 0%, var(--void) 60%),
+      var(--void);
+    min-height:100vh;
+    padding-bottom:110px; /* room for the toggle panel */
+  }
+
+  /* ============ page chrome ============ */
+  .pg-head{ padding:18px 14px 6px; }
+  .pg-kicker{
+    font:700 10px/1 "DejaVu Sans Mono",monospace; letter-spacing:4px;
+    color:var(--haz); margin:0 0 8px;
+  }
+  .pg-head h1{
+    font:900 20px/1.2 "Adwaita Sans","DejaVu Sans",sans-serif; letter-spacing:1px;
+    color:var(--core); margin:0 0 8px;
+    text-shadow:0 0 14px rgba(255,232,26,.5);
+  }
+  .pg-head p{
+    font:400 12px/1.55 "DejaVu Sans Mono",monospace; color:rgba(255,232,26,.75);
+    margin:0 0 6px; max-width:60ch;
+  }
+  .v-sec{ padding:10px 0 4px; }
+  .v-label{
+    font:700 11px/1.5 "DejaVu Sans Mono",monospace; letter-spacing:2px;
+    color:var(--neon); padding:0 12px 6px;
+  }
+  .v-label small{
+    display:block; font:400 10px/1.5 "DejaVu Sans Mono",monospace;
+    letter-spacing:.5px; color:rgba(255,232,26,.6);
+  }
+  .v-label .tag{
+    display:inline-block; padding:2px 7px; margin-right:6px; border-radius:3px;
+    background:var(--haz); color:#111; letter-spacing:2px;
+  }
+  .v-label .tag.a{ background:var(--mag); color:#fff; }
+  .v-label .tag.b{ background:var(--cyn); color:#040407; }
+
+  /* ============ the banner component (compact mobile build, design8) ============ */
+  .bt{
+    --u:.58;
+    position:relative; top:auto; left:auto; right:auto; /* in-flow for comparison */
+    z-index:1;
+    overflow:hidden; border-radius:0; isolation:isolate;
+    background:radial-gradient(120% 95% at 50% 42%, #17170d 0%, #0a0a11 55%, #040407 100%);
+    box-shadow:0 0 0 1px rgba(255,232,26,.25), 0 10px 40px rgba(0,0,0,.65), 0 0 34px rgba(255,232,26,.14);
+    pointer-events:none;
+  }
+  .bt-row{ padding-left:calc(8px*var(--u)); padding-right:calc(8px*var(--u)); }
+  .bt-moon{ flex:0 0 66px; width:calc(40px*var(--u)); }
+  .bt-clock{ flex:0 0 66px; text-align:center; }
+  .bt-curfew{ letter-spacing:calc(1px*var(--u)); }
+
+  .bt-hz{
+    position:absolute; left:0; right:0; height:calc(14px*var(--u)); z-index:3;
+    overflow:hidden;
+  }
+  .bt-hz::before{
+    content:""; position:absolute; top:0; bottom:0;
+    left:calc(-39.6px*var(--u)); right:calc(-39.6px*var(--u));
+    background:repeating-linear-gradient(45deg, var(--haz) 0 calc(14px*var(--u)), #0B0B0B calc(14px*var(--u)) calc(28px*var(--u)));
+    background-size:calc(39.6px*var(--u)) calc(39.6px*var(--u));
+  }
+  .bt-hz-t{ top:0; box-shadow:0 calc(2px*var(--u)) 0 var(--neon); }
+  .bt-hz-b{ bottom:0; box-shadow:0 calc(-2px*var(--u)) 0 var(--neon); }
+  .bt-hz-t::before{ animation:hzSlideR 2.4s linear infinite; }
+  .bt-hz-b::before{ animation:hzSlideL 2.4s linear infinite; }
+  .bt-hz-t, .bt-hz-b{ animation:hzFlash 1.6s steps(2,end) infinite; }
+  @keyframes hzFlash{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(.68); } }
+  @keyframes hzSlideR{ from{ transform:translateX(0); } to{ transform:translateX(calc(39.6px*var(--u))); } }
+  @keyframes hzSlideL{ from{ transform:translateX(0); } to{ transform:translateX(calc(-39.6px*var(--u))); } }
+  @media (prefers-reduced-motion: reduce){
+    .bt, .bt *, .bt *::before, .bt *::after{ animation:none !important; }
+  }
+
+  .bt-grid{
+    position:absolute; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(255,232,26,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,232,26,.05) 1px, transparent 1px);
+    background-size:calc(34px*var(--u)) calc(34px*var(--u));
+  }
+  .bt-scan{ position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+  .bt-scan::before{
+    content:""; position:absolute; left:0; right:0;
+    top:calc(-8px*var(--u)); height:calc(100% + 8px*var(--u));
+    background:repeating-linear-gradient(0deg, rgba(255,232,26,.055) 0 1px, transparent 1px calc(4px*var(--u)));
+    animation:scanDrift 6s linear infinite;
+  }
+  @keyframes scanDrift{ to{ transform:translateY(calc(8px*var(--u))); } }
+
+  .bt-row{
+    position:relative; z-index:1; display:flex; align-items:center;
+    gap:calc(20px*var(--u)); padding-top:calc(28px*var(--u)); padding-bottom:calc(28px*var(--u));
+  }
+  .bt-moon{
+    margin:0 auto; display:block;
+    filter:drop-shadow(0 0 calc(9px*var(--u)) rgba(255,232,26,.85));
+    animation:moonPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes moonPulse{ 0%,100%{ opacity:.92; } 50%{ opacity:1; filter:drop-shadow(0 0 calc(16px*var(--u)) rgba(255,232,26,1)); } }
+
+  .bt-mid{ flex:1 1 auto; min-width:0; text-align:center; }
+  .bt-tag{
+    font:700 calc(14px*var(--u))/1 "DejaVu Sans Mono",monospace;
+    letter-spacing:calc(5px*var(--u)); color:var(--neon);
+    text-shadow:0 0 10px rgba(255,232,26,.7);
+    white-space:normal;
+  }
+  .bt-compact .bt-tag{ margin-top:calc(10px*var(--u)); }
+  .bt-compact .bt-title{ top:calc(13.8px*var(--u)); margin-top:calc(-4px*var(--u)); }
+
+  .bt-title{
+    position:relative; display:inline-block; white-space:nowrap;
+    font:900 calc(62px*var(--u))/1.1 "Adwaita Sans","DejaVu Sans",sans-serif;
+    letter-spacing:calc(2px*var(--u)); color:var(--core);
+    animation:powerCycle 5.2s linear infinite;
+  }
+  .bt-title-glow-a, .bt-title-glow-b{
+    position:absolute; inset:0; pointer-events:none;
+  }
+  .bt-title-glow-a{
+    text-shadow:0 0 calc(6px*var(--u)) var(--neon), 0 0 calc(18px*var(--u)) var(--neon), 0 0 calc(44px*var(--u)) rgba(255,232,26,.75);
+    animation:glowA 2.4s ease-in-out infinite;
+  }
+  .bt-title-glow-b{
+    text-shadow:0 0 calc(10px*var(--u)) var(--neon), 0 0 calc(32px*var(--u)) var(--neon), 0 0 calc(74px*var(--u)) rgba(255,232,26,.95);
+    opacity:0; animation:glowB 2.4s ease-in-out infinite;
+  }
+  @keyframes glowA{ 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+  @keyframes glowB{ 0%,100%{ opacity:0; } 50%{ opacity:1; } }
+  @keyframes powerCycle{
+    0%, 40%{ opacity:1; filter:none; }
+    41%{ opacity:.08; filter:none; }
+    43%{ opacity:1; filter:brightness(1.7); }
+    45%{ opacity:.08; filter:none; }
+    47%{ opacity:1; filter:brightness(1.35); }
+    49%, 100%{ opacity:1; filter:none; }
+  }
+
+  /* ---- glitch: CONTROL + VARIANT A (design8 current) ----
+     clip-path slices, steps(1) bursts, mix-blend-mode:screen */
+  .bt-title::before, .bt-title::after{
+    content:attr(data-text); position:absolute; inset:0; pointer-events:none; opacity:0;
+    mix-blend-mode:screen;
+  }
+  .bt-title::before{ color:var(--mag); animation:glitchA 3.2s steps(1,end) infinite; }
+  .bt-title::after{ color:var(--cyn); animation:glitchB 3.2s steps(1,end) infinite; }
+  @keyframes glitchA{
+    0%, 6.9%, 12.1%, 45.9%, 48.1%, 100%{ opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    7%{ opacity:.8; transform:translate(-4px,-2px); clip-path:inset(10% 0 56% 0); }
+    9.5%{ opacity:.8; transform:translate(3px,1px); clip-path:inset(58% 0 6% 0); }
+    46%{ opacity:.65; transform:translate(-3px,2px); clip-path:inset(36% 0 36% 0); }
+  }
+  @keyframes glitchB{
+    0%, 7.4%, 11.6%, 46.4%, 49.1%, 100%{ opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    7.5%{ opacity:.8; transform:translate(4px,2px); clip-path:inset(52% 0 12% 0); }
+    10%{ opacity:.8; transform:translate(-3px,-1px); clip-path:inset(8% 0 64% 0); }
+    46.5%{ opacity:.65; transform:translate(3px,-2px); clip-path:inset(30% 0 44% 0); }
+  }
+
+  /* ---- VARIANT A — solution 1: drop the blend group, keep the slices ----
+     On a near-black backdrop, screen compositing ≈ normal compositing (the
+     backdrop luminance is ~0.05), so the look is preserved while the
+     blend-group / render-surface cost disappears. clip-path repaints remain. */
+  .v-a .bt-title::before, .v-a .bt-title::after{ mix-blend-mode:normal; }
+
+  /* ---- VARIANT B — solution 2: whole-copy flash, NO clip-path, NO blend ----
+     Zero paint-property animation: the pseudo-elements only ever tween
+     opacity + transform (both compositor-friendly). The slice look is lost;
+     this is the "full fix" candidate when paired with solution 1. */
+  .v-b .bt-title::before, .v-b .bt-title::after{ mix-blend-mode:normal; }
+  .v-b .bt-title::before{ animation:glitchWholeA 3.2s steps(1,end) infinite; }
+  .v-b .bt-title::after{ animation:glitchWholeB 3.2s steps(1,end) infinite; }
+  @keyframes glitchWholeA{
+    0%, 6.9%, 12.1%, 45.9%, 48.1%, 100%{ opacity:0; transform:none; }
+    7%{ opacity:.55; transform:translate(-4px,-2px); }
+    9.5%{ opacity:.55; transform:translate(3px,1px); }
+    46%{ opacity:.45; transform:translate(-3px,2px); }
+  }
+  @keyframes glitchWholeB{
+    0%, 7.4%, 11.6%, 46.4%, 49.1%, 100%{ opacity:0; transform:none; }
+    7.5%{ opacity:.5; transform:translate(4px,2px); }
+    10%{ opacity:.5; transform:translate(-3px,-1px); }
+    46.5%{ opacity:.4; transform:translate(3px,-2px); }
+  }
+
+  .bt-marq{ overflow:hidden; margin-top:calc(8px*var(--u));
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+  .bt-marq-in{ display:inline-flex; white-space:nowrap; animation:marq 16s linear infinite; }
+  .bt-marq-in span{
+    font:400 calc(13.5px*var(--u))/1 "DejaVu Sans Mono",monospace;
+    letter-spacing:calc(4px*var(--u)); color:rgba(255,232,26,.92);
+    padding-right:calc(30px*var(--u));
+  }
+  @keyframes marq{ to{ transform:translateX(-50%); } }
+
+  .bt-clock{ font-family:"DejaVu Sans Mono",monospace; }
+  .bt-rec{
+    display:flex; justify-content:center; align-items:center; gap:calc(6px*var(--u));
+    font:700 calc(11px*var(--u))/1 "DejaVu Sans Mono",monospace; letter-spacing:2px; color:#FF6B6B;
+  }
+  .bt-recdot{
+    width:calc(8px*var(--u)); height:calc(8px*var(--u)); border-radius:50%;
+    background:#FF3B3B; box-shadow:0 0 8px #FF3B3B; animation:blink 1s steps(1,end) infinite;
+  }
+  .bt-time{
+    margin-top:calc(2px*var(--u));
+    font:700 calc(38px*var(--u))/1.1 "DejaVu Sans Mono",monospace; color:var(--core);
+    text-shadow:0 0 10px rgba(255,232,26,.9), 0 0 26px rgba(255,232,26,.55);
+  }
+  .bt-colon{ /* steady — HH:MM only, no seconds, no blink */ }
+  .bt-curfew{ font:400 calc(11.5px*var(--u))/1 "DejaVu Sans Mono",monospace; color:rgba(255,232,26,.85); }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .bt .cn{ position:absolute; width:calc(24px*var(--u)); height:calc(24px*var(--u)); z-index:4; opacity:.95; }
+  .bt-cn-tl{ top:calc(22px*var(--u)); left:calc(14px*var(--u)); border-top:3px solid var(--neon); border-left:3px solid var(--neon); }
+  .bt-cn-tr{ top:calc(22px*var(--u)); right:calc(14px*var(--u)); border-top:3px solid var(--neon); border-right:3px solid var(--neon); }
+  .bt-cn-bl{ bottom:calc(22px*var(--u)); left:calc(14px*var(--u)); border-bottom:3px solid var(--neon); border-left:3px solid var(--neon); }
+  .bt-cn-br{ bottom:calc(22px*var(--u)); right:calc(14px*var(--u)); border-bottom:3px solid var(--neon); border-right:3px solid var(--neon); }
+
+  /* per-banner glitch kill switch (chip toggles data-g on the section) */
+  .v-sec[data-g="off"] .bt-title::before,
+  .v-sec[data-g="off"] .bt-title::after{ animation:none; }
+
+  /* diagnostic freeze: ?freeze=<seconds> pauses the glitch pseudo-elements
+     at that point of the cycle (negative delay + paused) */
+  html.frozen .bt-title::before, html.frozen .bt-title::after{
+    animation-play-state:paused;
+    animation-delay:calc(-1s * var(--fz, 0));
+  }
+
+  /* ============ toggle panel ============ */
+  .tg-panel{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(4,4,7,.88);
+    border-top:1px solid rgba(255,232,26,.35);
+  }
+  .tg-title{ width:100%; font:700 10px/1.4 "DejaVu Sans Mono",monospace; letter-spacing:3px; color:var(--neon); }
+  .tg{
+    font:700 11px/1 "DejaVu Sans Mono",monospace; letter-spacing:1px;
+    color:#111; background:var(--haz); border:1px solid transparent; border-radius:999px;
+    padding:9px 11px; cursor:pointer;
+    box-shadow:0 0 10px rgba(255,212,0,.45);
+  }
+  .tg[aria-pressed="false"]{
+    color:var(--neon); background:transparent;
+    border:1px dashed rgba(255,232,26,.55); box-shadow:none;
+    text-decoration:line-through; opacity:.7;
+  }
+</style>
+</head>
+<body>
+  <div class="pg-head">
+    <p class="pg-kicker">DESIGN8 · 2026.12.11 · GLITCH VARIANTS · MOBILE COMPACT</p>
+    <h1>Same banner, three glitch implementations</h1>
+    <p>CONTROL = current build (blend group + clip-path slices). A = solution 1: blend removed, slices kept. B = solution 2: whole-copy flash, no clip-path, no blend. On-device: magnify and scroll — if CONTROL hitches at the glitch bursts (~2× per 3.2 s) but A is smooth, the blend group was the cost; if A still hitches but B is smooth, the clip-path repaints were.</p>
+  </div>
+
+  <section class="v-sec" id="sec-ctrl" data-g="on">
+    <div class="v-label"><span class="tag">CONTROL</span>CURRENT BUILD — screen blend + clip-path slices
+      <small>baseline: blend group over animating backdrop + paint-property clip re-raster at every step</small>
+    </div>
+    <div class="bt bt-compact" role="alert">
+      <div class="bt-hz bt-hz-t"></div>
+      <div class="bt-grid"></div>
+      <div class="bt-scan"></div>
+      <div class="bt-row">
+        <svg class="bt-moon" viewBox="0 0 72 72" aria-hidden="true">
+          <mask id="bm1"><circle cx="36" cy="36" r="26" fill="#fff"/><circle cx="47" cy="27" r="23" fill="#000"/></mask>
+          <circle cx="36" cy="36" r="26" fill="#FFE81A" mask="url(#bm1)"/>
+          <g stroke="#FFE81A" stroke-width="2.4" stroke-linecap="round">
+            <path d="M62 12 v8 M58 16 h8"/><path d="M10 58 v6 M7 61 h6"/>
+          </g>
+        </svg>
+        <div class="bt-mid">
+          <div class="bt-tag">&#9888; SYSTEM ALERT &#9888;</div>
+          <div class="bt-title" data-text="BED TIME">BED TIME<span class="bt-title-glow-a" aria-hidden="true">BED TIME</span><span class="bt-title-glow-b" aria-hidden="true">BED TIME</span></div>
+          <div class="bt-marq"><div class="bt-marq-in">
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+          </div></div>
+        </div>
+        <div class="bt-clock">
+          <div class="bt-rec"><span class="bt-recdot"></span>REC</div>
+          <div class="bt-time">23<span class="bt-colon">:</span>54</div>
+          <div class="bt-curfew"><span class="bt-cur-label">CURFEW </span><span class="bt-elapsed">54:00</span></div>
+        </div>
+      </div>
+      <b class="cn bt-cn-tl"></b><b class="cn bt-cn-tr"></b><b class="cn bt-cn-bl"></b><b class="cn bt-cn-br"></b>
+      <div class="bt-hz bt-hz-b"></div>
+    </div>
+  </section>
+
+  <section class="v-sec" id="sec-a" data-g="on">
+    <div class="v-label"><span class="tag a">VARIANT A</span>SOLUTION 1 — mix-blend-mode REMOVED, slices kept
+      <small>normal compositing ≈ screen on a near-black backdrop; isolates the blend-group cost</small>
+    </div>
+    <div class="bt bt-compact" role="alert">
+      <div class="bt-hz bt-hz-t"></div>
+      <div class="bt-grid"></div>
+      <div class="bt-scan"></div>
+      <div class="bt-row">
+        <svg class="bt-moon" viewBox="0 0 72 72" aria-hidden="true">
+          <mask id="bm2"><circle cx="36" cy="36" r="26" fill="#fff"/><circle cx="47" cy="27" r="23" fill="#000"/></mask>
+          <circle cx="36" cy="36" r="26" fill="#FFE81A" mask="url(#bm2)"/>
+          <g stroke="#FFE81A" stroke-width="2.4" stroke-linecap="round">
+            <path d="M62 12 v8 M58 16 h8"/><path d="M10 58 v6 M7 61 h6"/>
+          </g>
+        </svg>
+        <div class="bt-mid">
+          <div class="bt-tag">&#9888; SYSTEM ALERT &#9888;</div>
+          <div class="bt-title" data-text="BED TIME">BED TIME<span class="bt-title-glow-a" aria-hidden="true">BED TIME</span><span class="bt-title-glow-b" aria-hidden="true">BED TIME</span></div>
+          <div class="bt-marq"><div class="bt-marq-in">
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+          </div></div>
+        </div>
+        <div class="bt-clock">
+          <div class="bt-rec"><span class="bt-recdot"></span>REC</div>
+          <div class="bt-time">23<span class="bt-colon">:</span>54</div>
+          <div class="bt-curfew"><span class="bt-cur-label">CURFEW </span><span class="bt-elapsed">54:00</span></div>
+        </div>
+      </div>
+      <b class="cn bt-cn-tl"></b><b class="cn bt-cn-tr"></b><b class="cn bt-cn-bl"></b><b class="cn bt-cn-br"></b>
+      <div class="bt-hz bt-hz-b"></div>
+    </div>
+  </section>
+
+  <section class="v-sec" id="sec-b" data-g="on">
+    <div class="v-label"><span class="tag b">VARIANT B</span>SOLUTION 2 — whole-copy flash, NO clip-path, NO blend
+      <small>zero paint-property animation (opacity + transform only); loses the slice look — full-fix candidate</small>
+    </div>
+    <div class="bt bt-compact" role="alert">
+      <div class="bt-hz bt-hz-t"></div>
+      <div class="bt-grid"></div>
+      <div class="bt-scan"></div>
+      <div class="bt-row">
+        <svg class="bt-moon" viewBox="0 0 72 72" aria-hidden="true">
+          <mask id="bm3"><circle cx="36" cy="36" r="26" fill="#fff"/><circle cx="47" cy="27" r="23" fill="#000"/></mask>
+          <circle cx="36" cy="36" r="26" fill="#FFE81A" mask="url(#bm3)"/>
+          <g stroke="#FFE81A" stroke-width="2.4" stroke-linecap="round">
+            <path d="M62 12 v8 M58 16 h8"/><path d="M10 58 v6 M7 61 h6"/>
+          </g>
+        </svg>
+        <div class="bt-mid">
+          <div class="bt-tag">&#9888; SYSTEM ALERT &#9888;</div>
+          <div class="bt-title" data-text="BED TIME">BED TIME<span class="bt-title-glow-a" aria-hidden="true">BED TIME</span><span class="bt-title-glow-b" aria-hidden="true">BED TIME</span></div>
+          <div class="bt-marq"><div class="bt-marq-in">
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+            <span>POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW &#183;</span>
+          </div></div>
+        </div>
+        <div class="bt-clock">
+          <div class="bt-rec"><span class="bt-recdot"></span>REC</div>
+          <div class="bt-time">23<span class="bt-colon">:</span>54</div>
+          <div class="bt-curfew"><span class="bt-cur-label">CURFEW </span><span class="bt-elapsed">54:00</span></div>
+        </div>
+      </div>
+      <b class="cn bt-cn-tl"></b><b class="cn bt-cn-tr"></b><b class="cn bt-cn-bl"></b><b class="cn bt-cn-br"></b>
+      <div class="bt-hz bt-hz-b"></div>
+    </div>
+  </section>
+
+  <div class="tg-panel" role="group" aria-label="glitch toggles">
+    <span class="tg-title">GLITCH TOGGLES — KILL ONE BANNER'S GLITCH TO COMPARE</span>
+    <button class="tg" data-sec="sec-ctrl" aria-pressed="true">control glitch</button>
+    <button class="tg" data-sec="sec-a" aria-pressed="true">variant A glitch</button>
+    <button class="tg" data-sec="sec-b" aria-pressed="true">variant B glitch</button>
+    <button class="tg" data-sec="all" data-set="true">all on</button>
+    <button class="tg" data-sec="all" data-set="false">all off</button>
+  </div>
+
+<script>
+  /* diagnostic freeze: ?freeze=0.24 pauses every glitch mid-burst (240 ms
+     into the 3.2 s cycle) so the states can be inspected as stills */
+  var fz = parseFloat(new URLSearchParams(location.search).get('freeze'));
+  if (isFinite(fz) && fz > 0) {
+    document.documentElement.classList.add('frozen');
+    document.documentElement.style.setProperty('--fz', String(fz));
+  }
+
+  /* chip wiring: each chip flips data-g on its banner section (CSS cuts the
+     pseudo-element animations); "all on/off" flips every banner. */
+  document.querySelectorAll('.tg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var sec = btn.getAttribute('data-sec');
+      if (sec === 'all') {
+        var set = btn.getAttribute('data-set') === 'true';
+        document.querySelectorAll('.tg').forEach(function (b) {
+          if (b.getAttribute('data-sec') === 'all') return;
+          var s = document.getElementById(b.getAttribute('data-sec'));
+          if (s) s.setAttribute('data-g', set ? 'on' : 'off');
+          b.setAttribute('aria-pressed', set ? 'true' : 'false');
+        });
+        return;
+      }
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var s = document.getElementById(sec);
+      if (s) s.setAttribute('data-g', on ? 'on' : 'off');
+    });
+  });
+</script>
+</body>
+</html>

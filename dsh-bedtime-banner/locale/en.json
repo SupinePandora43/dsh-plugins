@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bedtime banner",
+    "description": "Flashes a neon FNAF: Security Breach-style warning banner across the top of the Web GUI during the bedtime window (23:00–06:00 local). The banner never blocks input on desktop or mobile: it ignores pointers entirely, hides while a dialog is open, and offers a Dismiss chip for the current window."
+  }
+}

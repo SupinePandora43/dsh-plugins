@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" font-family="Adwaita Sans, DejaVu Sans, sans-serif">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="44%" r="80%">
+      <stop offset="0%" stop-color="#17170d"/>
+      <stop offset="52%" stop-color="#0a0a11"/>
+      <stop offset="100%" stop-color="#040407"/>
+    </radialGradient>
+    <pattern id="hazard" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="30" height="30" fill="#0B0B0B"/>
+      <rect width="15" height="30" fill="#FFD400"/>
+    </pattern>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M34 0H0V34" fill="none" stroke="#FFE81A" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect y="2" width="4" height="1" fill="#FFE81A" opacity="0.05"/>
+    </pattern>
+    <filter id="blurBig" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="blurMid" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blurSm" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <mask id="moonMask">
+      <circle cx="96" cy="130" r="42" fill="#fff"/>
+      <circle cx="115" cy="116" r="38" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="260" fill="url(#bgGrad)"/>
+  <rect width="1200" height="260" fill="url(#grid)"/>
+
+  <!-- hazard bands top/bottom -->
+  <rect x="0" y="0" width="1200" height="16" fill="url(#hazard)"/>
+  <rect x="0" y="244" width="1200" height="16" fill="url(#hazard)"/>
+  <rect x="0" y="16" width="1200" height="2.5" fill="#FFE81A" opacity="0.95"/>
+  <rect x="0" y="241.5" width="1200" height="2.5" fill="#FFE81A" opacity="0.95"/>
+
+  <!-- scanlines -->
+  <rect width="1200" height="260" fill="url(#scan)"/>
+
+  <!-- HUD corner brackets -->
+  <g stroke="#FFE81A" stroke-width="3" fill="none" opacity="0.9">
+    <path d="M26 44 V30 H52"/>
+    <path d="M1174 44 V30 H1148"/>
+    <path d="M26 216 V230 H52"/>
+    <path d="M1174 216 V230 H1148"/>
+  </g>
+
+  <!-- left crescent moon + stars -->
+  <g>
+    <circle cx="96" cy="130" r="42" fill="#FFE81A" opacity="0.85" mask="url(#moonMask)" filter="url(#blurMid)"/>
+    <circle cx="96" cy="130" r="42" fill="#FFE81A" mask="url(#moonMask)"/>
+    <g fill="#FFFDE8">
+      <circle cx="150" cy="96" r="2.6"/>
+      <circle cx="160" cy="150" r="2"/>
+      <circle cx="52" cy="170" r="2.2"/>
+    </g>
+    <g stroke="#FFE81A" stroke-width="2" stroke-linecap="round" opacity="0.9">
+      <path d="M158 88 l0 12 M152 94 l12 0"/>
+      <path d="M46 176 l0 8 M42 180 l8 0"/>
+    </g>
+  </g>
+
+  <!-- right digital clock -->
+  <g text-anchor="middle" font-family="DejaVu Sans Mono, monospace">
+    <text x="1082" y="128" font-size="46" font-weight="bold" fill="#FFE81A" filter="url(#blurSm)">23:54</text>
+    <text x="1082" y="128" font-size="46" font-weight="bold" fill="#FFFDE8">23:54</text>
+    <text x="1082" y="158" font-size="15" letter-spacing="3" fill="#FFE81A" opacity="0.85">CURFEW 00:00</text>
+    <circle cx="1146" cy="96" r="5" fill="#FF3B3B"/>
+    <text x="1128" y="101" font-size="13" letter-spacing="2" fill="#FF6B6B" text-anchor="end">REC</text>
+  </g>
+
+  <!-- tagline above title -->
+  <text x="600" y="72" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="19" letter-spacing="6" fill="#FFE81A" opacity="0.95">&#9888; SYSTEM ALERT // CURFEW PROTOCOL</text>
+
+  <!-- main title with neon glow + RGB glitch -->
+  <g text-anchor="middle" font-weight="900">
+    <text x="592" y="150" font-size="78" fill="#FF2D95" opacity="0.5" filter="url(#blurSm)">BED TIME</text>
+    <text x="608" y="146" font-size="78" fill="#00E5FF" opacity="0.5" filter="url(#blurSm)">BED TIME</text>
+    <text x="600" y="148" font-size="78" fill="#FFE81A" opacity="0.9" filter="url(#blurBig)">BED TIME</text>
+    <text x="600" y="148" font-size="78" fill="#FFE81A" filter="url(#blurMid)">BED TIME</text>
+    <text x="600" y="148" font-size="78" fill="#FFFDE8">BED TIME</text>
+  </g>
+
+  <!-- subtitle -->
+  <text x="600" y="196" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="20" letter-spacing="4" fill="#FFE81A" opacity="0.9">POWER DOWN &#183; RETURN TO CHARGE &#183; SLEEP NOW</text>
+
+  <!-- warning triangles flanking -->
+  <g>
+    <path d="M212 196 l20 -34 l20 34 Z" fill="none" stroke="#FFD400" stroke-width="3" stroke-linejoin="round" filter="url(#blurSm)"/>
+    <path d="M212 196 l20 -34 l20 34 Z" fill="none" stroke="#FFD400" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="230.5" y="172" width="3" height="12" fill="#FFD400"/>
+    <rect x="230.5" y="187" width="3" height="3.5" fill="#FFD400"/>
+  </g>
+  <g>
+    <path d="M948 196 l20 -34 l20 34 Z" fill="none" stroke="#FFD400" stroke-width="3" stroke-linejoin="round" filter="url(#blurSm)"/>
+    <path d="M948 196 l20 -34 l20 34 Z" fill="none" stroke="#FFD400" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="966.5" y="172" width="3" height="12" fill="#FFD400"/>
+    <rect x="966.5" y="187" width="3" height="3.5" fill="#FFD400"/>
+  </g>
+</svg>

@@ -1,0 +1,182 @@
+<!doctype html><meta charset="utf-8">
+<style>
+.bb-root{position:fixed;top:0;left:0;right:0;z-index:55;pointer-events:none;
+  /* Nothing in the banner ever wraps: tag, title, clock readouts and the
+     ticker stay on one line at any viewport; overflow clips at the shell
+     edge instead of reflowing into a taller banner. */
+  white-space:nowrap;
+  font-family:"Adwaita Sans","Segoe UI",system-ui,sans-serif;color:#FFFDE8;
+  --bb-neon:#FFE81A;--bb-tape:#FFD400;--bb-core:#FFFDE8;--bb-mag:#FF2D95;--bb-cyn:#00E5FF;--bb-void:#08080C;}
+/* The host app may leave box-sizing at its content-box default; the body's
+   width:100% plus padding would then overflow the shell by the padding
+   amount and clip the right-hand clock column. Scope border-box to the
+   banner instead of trusting a global rule. */
+.bb-root,.bb-root *,.bb-root *::before,.bb-root *::after{box-sizing:border-box;}
+.bb-shell{position:relative;overflow:hidden;border-bottom:1px solid #26262e;
+  background:radial-gradient(120% 160% at 50% -20%,#17171f 0%,var(--bb-void) 60%);}
+.bb-tape{position:absolute;left:0;right:0;height:8px;overflow:hidden;
+  animation:bbHzFlash 1.6s steps(2) infinite;}
+.bb-tape::before{content:"";position:absolute;top:0;bottom:0;left:-40px;right:-40px;
+  background:repeating-linear-gradient(45deg,var(--bb-tape) 0 14px,var(--bb-void) 14px 28px);
+  background-size:39.6px 39.6px;}
+.bb-tape-top{top:0;box-shadow:0 2px 0 var(--bb-neon);}
+.bb-tape-top::before{animation:bbHzSlideR 2.4s linear infinite;}
+.bb-tape-bot{bottom:0;box-shadow:0 -2px 0 var(--bb-neon);}
+.bb-tape-bot::before{animation:bbHzSlideL 2.4s linear infinite;}
+.bb-scan{position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.4) 0 1px,transparent 1px 3px);
+  animation:bbScanDrift 6s linear infinite;}
+.bb-hud{position:absolute;width:16px;height:16px;border:2px solid var(--bb-tape);opacity:.8;}
+.bb-hud-tl{top:12px;left:8px;border-right:none;border-bottom:none;}
+.bb-hud-tr{top:12px;right:8px;border-left:none;border-bottom:none;}
+.bb-hud-bl{bottom:12px;left:8px;border-right:none;border-top:none;}
+.bb-hud-br{bottom:12px;right:8px;border-left:none;border-top:none;}
+.bb-body{position:relative;display:flex;align-items:center;gap:18px;width:100%;padding:16px 18px 14px;}
+.bb-left{display:flex;align-items:center;flex:1 1 0;min-width:170px;}
+.bb-moon{display:block;filter:drop-shadow(0 0 6px rgba(255,232,26,.8));
+  animation:bbMoonPulse 2.4s ease-in-out infinite;}
+.bb-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;line-height:1.1;flex:1 1 0;min-width:170px;}
+.bb-recrow{display:flex;align-items:center;gap:5px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;
+  font-size:10px;letter-spacing:2px;color:var(--bb-mag);}
+.bb-time{font-size:26px;font-weight:800;letter-spacing:1px;color:var(--bb-neon);
+  text-shadow:0 0 10px rgba(255,232,26,.55);}
+.bb-curfew{display:flex;align-items:center;gap:6px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:1px;color:var(--bb-tape);}
+.bb-rec{width:7px;height:7px;border-radius:50%;background:var(--bb-mag);
+  box-shadow:0 0 6px var(--bb-mag);animation:bbBlink 1s steps(2) infinite;}
+.bb-center{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.bb-tag{display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:10px;letter-spacing:2px;
+  color:var(--bb-tape);animation:bbPower 5.2s steps(1) infinite;}
+.bb-warn{display:block;flex:none;filter:drop-shadow(0 0 3px rgba(255,212,0,.8));}
+.bb-titlewrap{position:relative;line-height:1;}
+.bb-title{margin:0;font-size:34px;font-weight:900;letter-spacing:6px;color:var(--bb-core);
+  text-shadow:0 0 6px rgba(255,253,232,.8),0 0 18px rgba(255,232,26,.75),0 0 42px rgba(255,45,149,.5);
+  animation:bbGlowPulse 2.4s ease-in-out infinite;}
+.bb-title::before,.bb-title::after{content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none;}
+.bb-title::before{color:var(--bb-mag);mix-blend-mode:screen;animation:bbGlitchA 3.2s steps(1,end) infinite;}
+.bb-title::after{color:var(--bb-cyn);mix-blend-mode:screen;animation:bbGlitchB 3.2s steps(1,end) infinite;}
+.bb-glow{position:absolute;inset:0;display:none;font-weight:900;letter-spacing:6px;font-size:34px;line-height:1;}
+.bb-marquee{width:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent);
+  mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent);}
+.bb-marq{display:flex;width:max-content;animation:bbMarq 72s linear infinite;}
+.bb-marq span{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:10px;letter-spacing:2px;
+  color:var(--bb-tape);white-space:pre;padding-right:0;}
+.bb-elapsed-coarse{display:none;}
+@keyframes bbHzSlideR{from{transform:translateX(0);}to{transform:translateX(39.6px);}}
+@keyframes bbHzSlideL{from{transform:translateX(0);}to{transform:translateX(-39.6px);}}
+@keyframes bbHzFlash{0%,100%{filter:brightness(1);}50%{filter:brightness(.68);}}
+@keyframes bbScanDrift{to{background-position-y:3px;}}
+@keyframes bbMoonPulse{0%,100%{opacity:.92;filter:drop-shadow(0 0 6px rgba(255,232,26,.8));}
+  50%{opacity:1;filter:drop-shadow(0 0 11px rgba(255,232,26,1));}}
+@keyframes bbMarq{to{transform:translateX(-50%);}}
+@keyframes bbBlink{50%{opacity:0;}}
+@keyframes bbPower{0%,100%{opacity:1;}7%{opacity:.35;}9%{opacity:1;}61%{opacity:1;}63%{opacity:.2;}65%{opacity:1;}}
+@keyframes bbGlowPulse{
+  0%,100%{text-shadow:0 0 6px rgba(255,253,232,.8),0 0 18px rgba(255,232,26,.75),0 0 42px rgba(255,45,149,.5);}
+  50%{text-shadow:0 0 8px rgba(255,253,232,.95),0 0 30px rgba(255,232,26,.95),0 0 64px rgba(255,45,149,.75);}}
+@keyframes bbGlitchA{
+  0%,6.9%,12.1%,45.9%,48.1%,100%{opacity:0;transform:none;clip-path:none;}
+  7%{opacity:.85;transform:translate(-5px,-2px);clip-path:inset(12% 0 58% 0);}
+  9.5%{opacity:.85;transform:translate(4px,1px);clip-path:inset(64% 0 8% 0);}
+  46%{opacity:.7;transform:translate(-4px,2px);clip-path:inset(38% 0 34% 0);}}
+@keyframes bbGlitchB{
+  0%,7.4%,11.6%,46.4%,49.1%,100%{opacity:0;transform:none;clip-path:none;}
+  7.5%{opacity:.8;transform:translate(5px,2px);clip-path:inset(58% 0 12% 0);}
+  10%{opacity:.8;transform:translate(-4px,-1px);clip-path:inset(6% 0 70% 0);}
+  46.5%{opacity:.65;transform:translate(4px,-2px);clip-path:inset(24% 0 46% 0);}}
+@keyframes bbGlowA{0%,100%{opacity:.55;}50%{opacity:.15;}}
+@keyframes bbGlowB{0%,100%{opacity:.15;}50%{opacity:.5;}}
+@keyframes bbGlitchWholeA{
+  0%,6.9%,12.1%,45.9%,48.1%,100%{opacity:0;transform:none;}
+  7%{opacity:.55;transform:translate(-4px,-2px);}
+  9.5%{opacity:.55;transform:translate(3px,1px);}
+  46%{opacity:.45;transform:translate(-3px,2px);}}
+@keyframes bbGlitchWholeB{
+  0%,7.4%,11.6%,46.4%,49.1%,100%{opacity:0;transform:none;}
+  7.5%{opacity:.5;transform:translate(4px,2px);}
+  10%{opacity:.5;transform:translate(-3px,-1px);}
+  46.5%{opacity:.4;transform:translate(3px,-2px);}}
+/* Mid regime (640-1023px): keep the three-column arrangement the GUI shows at
+   these widths (sidebar rail below 1024, drawer below 768) but shrink the flanking
+   columns so nothing switches layout near the GUI's own breakpoints. */
+@media (max-width:1023px){
+  .bb-body{gap:12px;padding:14px 16px 12px;}
+  .bb-left{min-width:118px;}
+  .bb-moon{width:38px;height:auto;}
+  .bb-right{min-width:118px;}
+  .bb-recrow{font-size:8px;letter-spacing:1.5px;}
+  .bb-time{font-size:20px;}
+  .bb-curfew{font-size:9px;}
+  .bb-tag{font-size:9px;letter-spacing:1.5px;gap:6px;}
+  .bb-warn{width:10px;height:9px;}
+  .bb-title{font-size:26px;letter-spacing:5px;}
+}
+@media (max-width:639px){
+  .bb-body{flex-direction:column;align-items:center;gap:2px;padding:20px 44px 10px;}
+  .bb-left{display:none;}
+  .bb-right{order:-1;width:100%;flex:0 0 auto;flex-direction:row;align-items:baseline;gap:8px;text-align:left;}
+  .bb-recrow{font-size:8px;letter-spacing:1.5px;}
+  .bb-warn{width:9px;height:8px;}
+  .bb-time{font-size:15px;}
+  .bb-curfew{font-size:9px;}
+  .bb-tag{font-size:8px;letter-spacing:1.5px;text-align:center;}
+  .bb-title{font-size:22px;letter-spacing:4px;animation:none;
+    text-shadow:0 0 6px rgba(255,253,232,.8),0 0 16px rgba(255,232,26,.7);}
+  .bb-glow{display:block;font-size:22px;letter-spacing:4px;}
+  .bb-glow-a{color:var(--bb-neon);filter:blur(10px);animation:bbGlowA 2.4s ease-in-out infinite;}
+  .bb-glow-b{color:var(--bb-mag);filter:blur(14px);animation:bbGlowB 2.4s ease-in-out infinite;}
+  .bb-title::before,.bb-title::after{mix-blend-mode:normal;}
+  .bb-title::before{animation:bbGlitchWholeA 3.2s steps(1,end) infinite;}
+  .bb-title::after{animation:bbGlitchWholeB 3.2s steps(1,end) infinite;}
+  .bb-marq span{font-size:8px;}
+  .bb-hud{display:none;}
+  .bb-elapsed-ms{display:none;}
+  .bb-elapsed-coarse{display:inline;}
+}
+@media (prefers-reduced-motion:reduce){
+  .bb-root *,.bb-root *::before,.bb-root *::after{animation:none!important;transition:none!important;}
+}
+
+/* No global box-sizing crutch: the plugin CSS must scope border-box itself. */
+body{margin:0;background:#101014;}
+.bb-root{position:fixed;top:0;left:0;right:0;}
+</style>
+<div class="bb-root" role="alert">
+  <div class="bb-shell">
+    <div class="bb-tape bb-tape-top" aria-hidden="true"></div>
+    <div class="bb-tape bb-tape-bot" aria-hidden="true"></div>
+    <div class="bb-scan" aria-hidden="true"></div>
+    <div class="bb-hud bb-hud-tl" aria-hidden="true"></div>
+    <div class="bb-hud bb-hud-tr" aria-hidden="true"></div>
+    <div class="bb-hud bb-hud-bl" aria-hidden="true"></div>
+    <div class="bb-hud bb-hud-br" aria-hidden="true"></div>
+    <div class="bb-body">
+      <div class="bb-left" aria-hidden="true"><svg class="bb-moon" aria-hidden="true" width="64" height="64" viewBox="0 0 72 72">
+<mask id="bbMoonMask"><circle cx="36" cy="36" r="26" fill="#fff"/><circle cx="47" cy="27" r="23" fill="#000"/></mask>
+<circle cx="36" cy="36" r="26" fill="#FFE81A" mask="url(#bbMoonMask)"/>
+<g stroke="#FFE81A" stroke-width="2.4" stroke-linecap="round"><path d="M62 12 v8 M58 16 h8"/><path d="M10 58 v6 M7 61 h6"/></g></svg></div>
+      <div class="bb-center">
+        <div class="bb-tag"><svg class="bb-warn" aria-hidden="true" width="12" height="11" viewBox="0 0 12 11">
+<path d="M6 .8 L11.2 10.2 H.8 Z" fill="none" stroke="#FFD400" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M6 3.8v3.2" stroke="#FFD400" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="6" cy="8.8" r="0.8" fill="#FFD400"/></svg>SYSTEM ALERT // CURFEW PROTOCOL<svg class="bb-warn" aria-hidden="true" width="12" height="11" viewBox="0 0 12 11">
+<path d="M6 .8 L11.2 10.2 H.8 Z" fill="none" stroke="#FFD400" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M6 3.8v3.2" stroke="#FFD400" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="6" cy="8.8" r="0.8" fill="#FFD400"/></svg></div>
+        <div class="bb-titlewrap">
+          <span class="bb-glow bb-glow-a" aria-hidden="true">BED TIME</span>
+          <span class="bb-glow bb-glow-b" aria-hidden="true">BED TIME</span>
+          <h1 class="bb-title" data-text="BED TIME">BED TIME</h1>
+        </div>
+        <div class="bb-marquee"><div class="bb-marq"><span>CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span><span aria-hidden="true">CURFEW PROTOCOL ACTIVE · REST UNIT REQUIRED · GLAMFOXY CANNOT RESCUE YOU · </span></div></div>
+      </div>
+      <div class="bb-right">
+        <div class="bb-recrow"><span class="bb-rec" aria-hidden="true"></span>REC</div>
+        <span class="bb-time">23:06</span>
+        <span class="bb-curfew">CURFEW <span class="bb-elapsed-ms">00:12.554</span><span class="bb-elapsed-coarse">00:12</span></span>
+      </div>
+    </div>
+  </div>
+</div>
