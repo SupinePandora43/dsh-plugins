@@ -12,12 +12,12 @@ never blocks any input, on desktop or on mobile.
 *Desktop — hazard tape, glowing title, live clock and curfew stopwatch, alert
 ticker; the conversation underneath stays fully interactive.*
 
-![Mobile variants, compact and full side by side](preview/mobile-both.png)
+![Mobile: full-variant curfew strip](preview/mobile.png)
 
-*Mobile (≤768 px), both variants side by side — compact (left): single-line
-alert between the tape and the title, so the conversation barely shifts; full
-(right): the `CURFEW PROTOCOL` tagline wraps to two lines, making the strip
-taller. Both are tap-through overlays: nothing is blocked.*
+*Mobile (≤639 px), the full variant: the two-line
+`⚠ SYSTEM ALERT ` / `CURFEW PROTOCOL` tagline, the larger moon and clock
+column, fine-scale hazard tape, neon grid and scanlines. Tap-through overlay:
+nothing is blocked.*
 
 ## Install
 
@@ -43,10 +43,14 @@ and refresh the Web GUI.
 - **Desktop**: full-width strip with the moon on the left, centered tag,
   title and ticker, and the `REC` light, clock and curfew stopwatch
   (`MM:SS.SSS`, milliseconds ticking) in a column on the right.
-- **Mobile** (≤768 px): a compact strip — the `REC` light, clock and a coarse
-  `MM:SS` stopwatch share one top row, order alert → `BED TIME` → ticker, and
-  the glitch switches to a whole-copy opacity flash (no clip-path repaints, no
-  blend groups) to keep phones smooth.
+- **Mobile** (≤639 px): the full variant of the design — two-line
+  `SYSTEM ALERT` / `CURFEW PROTOCOL` tagline with the warn glyph on the first
+  line only, fine-scale hazard tape, neon grid and drifting scanlines, the red
+  `REC` light and clock digits forming one anchored group with the coarse
+  `MM:SS` stopwatch pinned to its right edge and free to grow leftward
+  (`H:MM:SS` past one hour and long locale labels included — no readout can
+  stretch the group), and the glitch switches to a whole-copy opacity flash
+  (no clip-path repaints, no blend groups) to keep phones smooth.
 - **Never blocks input**: the banner layer is `pointer-events: none` end to
   end, so clicks, taps, drags and scrolls pass through everywhere. It contains
   no focusable element, traps nothing, and calls no `preventDefault`.

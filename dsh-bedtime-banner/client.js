@@ -221,9 +221,10 @@ window.__ModuleLoader__.load({
     const CSS = `
 /* left/width arrive inline from the column-geometry store, not from CSS. */
 .bb-root{position:fixed;top:0;z-index:55;pointer-events:none;
-  /* Nothing in the banner ever wraps: tag, title, clock readouts and the
-     ticker stay on one line at any viewport; overflow clips at the shell
-     edge instead of reflowing into a taller banner. */
+  /* Desktop: nothing wraps — tag, title, clock readouts and the ticker stay
+     on one line and overflow clips at the shell edge instead of reflowing
+     into a taller banner. The mobile full variant's two-line tagline
+     (.bb-tag-full) opts back into wrapping below. */
   white-space:nowrap;
   font-family:"Adwaita Sans","Segoe UI",system-ui,sans-serif;color:#FFFDE8;
   --bb-neon:#FFE81A;--bb-tape:#FFD400;--bb-core:#FFFDE8;--bb-mag:#FF2D95;--bb-cyn:#00E5FF;--bb-void:#08080C;}
@@ -256,6 +257,13 @@ window.__ModuleLoader__.load({
 .bb-moon{display:block;filter:drop-shadow(0 0 6px rgba(255,232,26,.8));
   animation:bbMoonPulse 2.4s ease-in-out infinite;}
 .bb-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;line-height:1.1;flex:1 1 0;min-width:170px;}
+/* Wrapper around the REC row, clock digits and curfew stopwatch. On desktop
+   it replicates the column's own layout (flex column, right-aligned, 3px
+   gap) so the rendered stack is unchanged; mobile turns the digits+REC
+   stack into the anchored group (centered in the column, REC right-flushed
+   to its edge) and pins the curfew stopwatch to the group's right edge,
+   free to grow leftward. */
+.bb-clockgrp{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0;}
 .bb-recrow{display:flex;align-items:center;gap:5px;font-family:"DejaVu Sans Mono",ui-monospace,monospace;
   font-size:10px;letter-spacing:2px;color:var(--bb-mag);}
 .bb-time{font-size:26px;font-weight:800;letter-spacing:1px;color:var(--bb-neon);
@@ -284,6 +292,10 @@ window.__ModuleLoader__.load({
 .bb-marq span{font-family:"DejaVu Sans Mono",ui-monospace,monospace;font-size:10px;letter-spacing:2px;
   color:var(--bb-tape);white-space:pre;padding-right:0;}
 .bb-elapsed-coarse{display:none;}
+/* Mobile-only layers (design8 full variant): the neon grid wash and the
+   two-line tagline. Hidden by default so desktop keeps its exact look. */
+.bb-grid{display:none;}
+.bb-tag-full{display:none;}
 @keyframes bbHzSlideR{from{transform:translateX(0);}to{transform:translateX(39.6px);}}
 @keyframes bbHzSlideL{from{transform:translateX(0);}to{transform:translateX(-39.6px);}}
 @keyframes bbHzFlash{0%,100%{filter:brightness(1);}50%{filter:brightness(.68);}}
@@ -293,6 +305,14 @@ window.__ModuleLoader__.load({
 @keyframes bbMarq{to{transform:translateX(-50%);}}
 @keyframes bbBlink{50%{opacity:0;}}
 @keyframes bbPower{0%,100%{opacity:1;}7%{opacity:.35;}9%{opacity:1;}61%{opacity:1;}63%{opacity:.2;}65%{opacity:1;}}
+/* design8 powerCycle (mobile title flicker), verbatim */
+@keyframes bbPowerCycle{
+  0%, 40%{ opacity:1; filter:none; }
+  41%{ opacity:.08; filter:none; }
+  43%{ opacity:1; filter:brightness(1.7); }
+  45%{ opacity:.08; filter:none; }
+  47%{ opacity:1; filter:brightness(1.35); }
+  49%, 100%{ opacity:1; filter:none; }}
 @keyframes bbGlowPulse{
   0%,100%{text-shadow:0 0 6px rgba(255,253,232,.8),0 0 18px rgba(255,232,26,.75),0 0 42px rgba(255,45,149,.5);}
   50%{text-shadow:0 0 8px rgba(255,253,232,.95),0 0 30px rgba(255,232,26,.95),0 0 64px rgba(255,45,149,.75);}}
@@ -306,8 +326,9 @@ window.__ModuleLoader__.load({
   7.5%{opacity:.8;transform:translate(5px,2px);clip-path:inset(58% 0 12% 0);}
   10%{opacity:.8;transform:translate(-4px,-1px);clip-path:inset(6% 0 70% 0);}
   46.5%{opacity:.65;transform:translate(4px,-2px);clip-path:inset(24% 0 46% 0);}}
-@keyframes bbGlowA{0%,100%{opacity:.55;}50%{opacity:.15;}}
-@keyframes bbGlowB{0%,100%{opacity:.15;}50%{opacity:.5;}}
+/* design8 glowA/glowB (mobile crossfade glow copies), verbatim */
+@keyframes bbGlowA{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes bbGlowB{0%,100%{opacity:0;}50%{opacity:1;}}
 @keyframes bbGlitchWholeA{
   0%,6.9%,12.1%,45.9%,48.1%,100%{opacity:0;transform:none;}
   7%{opacity:.55;transform:translate(-4px,-2px);}
@@ -334,34 +355,107 @@ window.__ModuleLoader__.load({
   .bb-title{font-size:26px;letter-spacing:5px;}
 }
 @media (max-width:639px){
-  /* design9 mobile: the three-cluster row survives at every width — mobile
-     SCALES it (design9's --u:.58 mock proportions); it never restacks. The
-     column-stack that used to live here was a stale pre-design9 iteration.
-     Compact placement (accepted in design7): the alert sits vertically
-     centered between the top tape and BED TIME, and BED TIME stays on the
-     clock line — nudges rescaled from the 392px mock (*var(--u) at .58). */
-  .bb-body{gap:6px;padding:12px 6px 10px;}
-  .bb-left{flex:0 0 56px;min-width:0;}
-  .bb-moon{width:32px;margin:0 auto;}
-  .bb-right{flex:0 0 64px;min-width:0;align-items:center;text-align:center;}
-  .bb-recrow{font-size:8px;letter-spacing:1px;}
-  .bb-time{font-size:22px;}
-  .bb-curfew{font-size:9px;letter-spacing:.5px;}
-  .bb-tag{margin-top:8px;font-size:9px;letter-spacing:1.5px;gap:5px;
-    border:1px solid rgba(255,212,0,.75);border-radius:999px;
-    padding:3px 10px;background:rgba(255,212,0,.08);}
-  .bb-warn{width:9px;height:8px;}
-  .bb-title{font-size:34px;letter-spacing:5px;animation:none;
-    text-shadow:0 0 6px rgba(255,253,232,.8),0 0 16px rgba(255,232,26,.7);}
-  .bb-glow{display:block;font-size:34px;letter-spacing:5px;}
-  .bb-glow-a{color:var(--bb-neon);filter:blur(10px);animation:bbGlowA 2.4s ease-in-out infinite;}
-  .bb-glow-b{color:var(--bb-mag);filter:blur(14px);animation:bbGlowB 2.4s ease-in-out infinite;}
+  /* design8 mobile FULL variant, ported at design8's own --u:.58. Every value
+     below is design8's calc product at .58, checked against the design8
+     preview's rendered geometry (probe): row 132.6px tall, tag 2×14.6px at
+     fs 8.12/ls 2.9/lh 1.8, title fs 35.96, tape band 8.11px with 8.12px
+     stripes, grid 19.72px, scanline period 2.32px. The desktop CSS above is
+     untouched; .bb-tag-full / .bb-grid swap in here (hidden on desktop). */
+  .bb-body{gap:11.6px;padding:16.24px 4.64px;}
+  /* design8 has no bottom edge line under the strip; the desktop border
+     would make the mobile shell 1px taller than the reference */
+  .bb-shell{border-bottom:none;}
+  .bb-center{gap:0;}
+  .bb-left{flex:0 0 66px;min-width:0;}
+  /* design8 mobile moon: its 66px flex-basis box wins over the dead width
+     calc, so design8 renders the artwork at scale 66/72 = .9167 (disc
+     47.7px). The plugin's trimmed viewBox (61.4×55.2) at that scale is
+     56.3×50.6 — identical artwork size, sparks included. */
+  .bb-moon{width:56.3px;height:50.6px;margin:0 auto;}
+  /* clock column: the digits + REC row form the anchored group — its width
+     is the digits' width, centered in the 66px column as in design8, with
+     REC right-flushed to the group's edge. The curfew stopwatch is no
+     longer part of that width (see .bb-curfew below), so no content can
+     stretch the group or drag REC off the digits */
+  .bb-right{flex:0 0 66px;min-width:0;gap:0;align-items:center;}
+  .bb-clockgrp{align-items:center;text-align:center;gap:0;}
+  .bb-recrow{align-self:stretch;justify-content:flex-end;gap:3.48px;font-size:6.38px;
+    line-height:1;letter-spacing:2px;color:#FF6B6B;}
+  .bb-rec{width:4.64px;height:4.64px;background:#FF3B3B;box-shadow:0 0 8px #FF3B3B;}
+  .bb-time{margin-top:1.16px;font-size:22.04px;letter-spacing:normal;
+    color:var(--bb-core);
+    text-shadow:0 0 10px rgba(255,232,26,.9),0 0 26px rgba(255,232,26,.55);}
+  /* curfew stopwatch: right-pinned to the clock group's edge — the same
+     edge the digits end on and REC right-flushes to — and free to grow
+     LIMITLESSLY to the left. width:0 takes the row out of the group's
+     intrinsic width, so no readout (H:MM:SS past one hour, a wide mono
+     fallback, a long locale label like КОМЕНДАНТЧАС) can widen the group,
+     shift REC, or overrun the shell's right clip edge; the excess simply
+     extends left into the empty ticker band. gap/letter-spacing stay
+     trimmed (design8's curfew is inline text with no gap concept). */
+  .bb-curfew{width:0;align-self:flex-end;justify-content:flex-end;
+    font-size:6.67px;letter-spacing:.4px;gap:3px;
+    color:rgba(255,232,26,.85);}
+  /* full variant tagline: two centered lines, warn glyph only on line 1
+     (design8: '⚠ SYSTEM ALERT ⚠' <br> 'CURFEW PROTOCOL', lh 1.8) */
+  .bb-tag{display:none;}
+  .bb-tag-full{display:block;font-family:"DejaVu Sans Mono",ui-monospace,monospace;
+    font-size:8.12px;letter-spacing:2.9px;line-height:1.8;color:var(--bb-neon);
+    text-shadow:0 0 10px rgba(255,232,26,.7);white-space:normal;text-align:center;}
+  .bb-tag-full span{display:block;}
+  /* the spacing margin lives on the WRAP, not the h1: the glow copies are
+     position:absolute inset:0 inside the wrap, so a margin on the h1 alone
+     would drop the core glyphs 3.48px below the glow layer */
+  .bb-titlewrap{line-height:1.1;}
+  .bb-title{font-size:35.96px;letter-spacing:1.16px;
+    line-height:1.1;text-shadow:none;
+    animation:bbPowerCycle 5.2s linear infinite;}
+  .bb-glow{display:block;font-size:35.96px;letter-spacing:1.16px;line-height:1.1;}
+  .bb-glow-a{text-shadow:0 0 6px var(--bb-neon),0 0 18px var(--bb-neon),
+    0 0 44px rgba(255,232,26,.75);animation:bbGlowA 2.4s ease-in-out infinite;}
+  .bb-glow-b{opacity:0;text-shadow:0 0 10px var(--bb-neon),0 0 32px var(--bb-neon),
+    0 0 74px rgba(255,232,26,.95);animation:bbGlowB 2.4s ease-in-out infinite;}
   .bb-title::before,.bb-title::after{mix-blend-mode:normal;}
   .bb-title::before{animation:bbGlitchWholeA 3.2s steps(1,end) infinite;}
   .bb-title::after{animation:bbGlitchWholeB 3.2s steps(1,end) infinite;}
-  .bb-marquee{margin-top:6px;}
-  .bb-marq span{font-size:7px;}
-  .bb-hud{width:12px;height:12px;}
+  /* hazard tape at design8 mobile scale: 8.12px band, 8.12px stripes, one
+     22.97px (=39.6·.58) period per 2.4s slide so the loop stays seamless */
+  .bb-tape{height:8.12px;}
+  .bb-tape::before{
+    background:repeating-linear-gradient(45deg,var(--bb-tape) 0 8.12px,var(--bb-void) 8.12px 16.24px);
+    background-size:22.97px 22.97px;}
+  .bb-tape-top{box-shadow:0 1.45px 0 var(--bb-neon);}
+  .bb-tape-bot{box-shadow:0 -1.45px 0 var(--bb-neon);}
+  .bb-tape-top::before{animation-name:bbHzSlideRm;}
+  .bb-tape-bot::before{animation-name:bbHzSlideLm;}
+  @keyframes bbHzSlideRm{from{transform:translateX(0);}to{transform:translateX(22.97px);}}
+  @keyframes bbHzSlideLm{from{transform:translateX(0);}to{transform:translateX(-22.97px);}}
+  /* neon grid wash + yellow scanlines (design8), drift via transform only */
+  .bb-grid{display:block;position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,232,26,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,232,26,.05) 1px,transparent 1px);
+    background-size:19.72px 19.72px;}
+  .bb-scan{opacity:1;background:none;animation:none;overflow:hidden;}
+  .bb-scan::before{content:"";position:absolute;left:0;right:0;
+    top:-4.64px;height:calc(100% + 4.64px);
+    background:repeating-linear-gradient(0deg,rgba(255,232,26,.055) 0 1px,transparent 1px 2.32px);
+    animation:bbScanDriftM 6s linear infinite;}
+  @keyframes bbScanDriftM{to{transform:translateY(4.64px);}}
+  .bb-hud{width:13.92px;height:13.92px;border-width:1.74px;}
+  .bb-hud-tl{top:12.76px;left:8.12px;}
+  .bb-hud-tr{top:12.76px;right:8.12px;}
+  .bb-hud-bl{bottom:12.76px;left:8.12px;}
+  .bb-hud-br{bottom:12.76px;right:8.12px;}
+  /* marquee block: the ticker band keeps design8's 23.22px height so the
+     tag/title/ticker stack lands on the reference's vertical rhythm, but the
+     ticker is optically centered inside it. design8 let its ticker sit on an
+     inline strut ~3.3px below the band's center — an unintended artifact of
+     its markup, not copied here */
+  .bb-marquee{margin-top:4.64px;height:23.22px;
+    display:flex;align-items:center;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);}
+  .bb-marq span{font-size:7.83px;letter-spacing:2.32px;line-height:1;}
   .bb-elapsed-ms{display:none;}
   .bb-elapsed-coarse{display:inline;}
 }
@@ -794,6 +888,11 @@ window.__ModuleLoader__.load({
         if ((probeSeat && !geomState.mounted) || !active || modal) return null;
         const title = t('title');
         const marquee = t('marquee');
+        // design8 full-mobile tagline: the localized tag splits on the '//'
+        // separator — line 1 carries the warn glyphs ('⚠ X ⚠'), line 2 the
+        // protocol name. Desktop keeps the single-line flanked .bb-tag; the
+        // two forms swap per breakpoint in CSS.
+        const tagParts = t('tag').split(' // ');
         return h('div', {
           ref: rootRef,
           className: 'bb-root', role: 'alert', 'aria-live': 'polite',
@@ -811,6 +910,7 @@ window.__ModuleLoader__.load({
         },
           h('style', null, CSS),
           h('div', { className: 'bb-shell' },
+            h('div', { className: 'bb-grid', 'aria-hidden': true }),
             h('div', { className: 'bb-tape bb-tape-top', 'aria-hidden': true }),
             h('div', { className: 'bb-tape bb-tape-bot', 'aria-hidden': true }),
             h('div', { className: 'bb-scan', 'aria-hidden': true }),
@@ -825,6 +925,9 @@ window.__ModuleLoader__.load({
                   WARN,
                   t('tag'),
                   WARN),
+                h('div', { className: 'bb-tag-full', 'aria-hidden': 'true' },
+                  h('span', null, `⚠ ${tagParts[0]} ⚠`),
+                  ...(tagParts.length > 1 ? [h('span', null, tagParts[1])] : [])),
                 h('div', { className: 'bb-titlewrap' },
                   h('span', { className: 'bb-glow bb-glow-a', 'aria-hidden': true }, title),
                   h('span', { className: 'bb-glow bb-glow-b', 'aria-hidden': true }, title),
@@ -840,14 +943,15 @@ window.__ModuleLoader__.load({
                     h('span', { 'aria-hidden': true }, marquee),
                     h('span', { 'aria-hidden': true }, marquee)))),
               h('div', { className: 'bb-right' },
-                h('div', { className: 'bb-recrow' },
-                  h('span', { className: 'bb-rec', 'aria-hidden': true }),
-                  t('rec')),
-                h('span', { className: 'bb-time', ref: timeRef }, '--:--'),
-                h('span', { className: 'bb-curfew' },
-                  t('curfew'),
-                  h('span', { className: 'bb-elapsed-ms', ref: msRef }, '00:00.000'),
-                  h('span', { className: 'bb-elapsed-coarse', ref: coarseRef }, '00:00'))))));
+                h('div', { className: 'bb-clockgrp' },
+                  h('div', { className: 'bb-recrow' },
+                    h('span', { className: 'bb-rec', 'aria-hidden': true }),
+                    t('rec')),
+                  h('span', { className: 'bb-time', ref: timeRef }, '--:--'),
+                  h('span', { className: 'bb-curfew' },
+                    t('curfew'),
+                    h('span', { className: 'bb-elapsed-ms', ref: msRef }, '00:00.000'),
+                    h('span', { className: 'bb-elapsed-coarse', ref: coarseRef }, '00:00')))))));
       }
 
       ctx.slots.inject('shell.overlay', () => ctx.slots.register({
