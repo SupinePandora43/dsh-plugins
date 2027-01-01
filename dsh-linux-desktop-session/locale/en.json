@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Linux desktop session",
+    "description": "Injects the user's desktop session environment (WAYLAND_DISPLAY, XDG_RUNTIME_DIR, session D-Bus bus, XWayland DISPLAY + xauth cookie) into every sandboxed agent command on Linux, and bind-mounts the XDG runtime dir so GUI apps launched from agent commands find the running session instead of failing. Settings on the bundle's Plugins page: pick the session user, Wayland socket, and X11 display — every auto option shows the value it resolves to — toggle D-Bus / X11 injection, and project the session variables into the host environment so user-created terminals inherit them too. Chains into dsh-dotnet-access / dsh-nuget-access / dsh-nvrun when installed."
+  }
+}

@@ -1,0 +1,27 @@
+# Linux desktop session environment: the official sandbox provider keeps
+# policy and lifecycle; this bundle supplies the runner seam, which injects
+# the user's active desktop session (Wayland socket, XDG runtime dir, session
+# D-Bus bus, XWayland display + xauth cookie) into every agent command,
+# bind-mounts the runtime dir read-write into the sandbox, and adds the
+# session variables to the confinement environment. The inserted own row
+# carries the Plugins-page settings page (session user, Wayland socket,
+# D-Bus / X11 toggles, env transport) whose volatile commits are resolved
+# into concrete session values — in the bridge file or the environment —
+# that the runner reads per command. When dsh-dotnet-access,
+# dsh-nuget-access, or dsh-nvrun is installed, the runner chains into it so
+# those grants survive. Cordis patches from different bundles do not merge per
+# key — the bundle applied last wins on these keys — so enable this bundle
+# AFTER those ones (nvrun -> nuget-access -> dotnet-access -> this).
+- insert:
+    - id: linux-desktop-session
+      name: '@supinepandora43/dsh-linux-desktop-session'
+- id: sandbox
+  config:
+    runnerCommand:
+      - !!js process.execPath
+      - !!js ctx.profileContext.dir + '/node_modules/@supinepandora43/dsh-linux-desktop-session/runner.js'
+    runnerFailureSignatures:
+      - 'dsh-linux-desktop-runner:'
+      - 'dsh-dotnet-runner:'
+      - 'dsh-nuget-runner:'
+      - 'dsh-gpu-runner:'

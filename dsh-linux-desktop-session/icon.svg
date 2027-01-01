@@ -1,0 +1,35 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Desktop session environment: a monitor whose screen carries a shell
+       prompt (chevron + underscore) — the desktop session made available to
+       agent commands. Original geometry. The screen is a transparent cutout
+       (fill-rule evenodd); the prompt strokes sit inside the cutout. Short
+       vertical gradient from light sky blue into deep blue so the icon holds
+       up on light and dark Plugin Manager tiles, matching the palette family
+       of the neighboring sandbox-runner icons. -->
+  <defs>
+    <linearGradient id="desktop-session-mark" x1="0" y1="5" x2="0" y2="31" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#63A8E0" />
+      <stop offset="1" stop-color="#0B5C9E" />
+    </linearGradient>
+  </defs>
+  <path
+    fill="url(#desktop-session-mark)"
+    fill-rule="evenodd"
+    d="M7.5,5 L28.5,5 A3.5,3.5 0 0 1 32,8.5 L32,20.5 A3.5,3.5 0 0 1 28.5,24 L7.5,24 A3.5,3.5 0 0 1 4,20.5 L4,8.5 A3.5,3.5 0 0 1 7.5,5 Z M9.8,8 L26.2,8 A2,2 0 0 1 28.2,10 L28.2,19 A2,2 0 0 1 26.2,21 L9.8,21 A2,2 0 0 1 7.8,19 L7.8,10 A2,2 0 0 1 9.8,8 Z"
+  />
+  <rect x="16.25" y="24" width="3.5" height="4" fill="url(#desktop-session-mark)" />
+  <rect x="11" y="28" width="14" height="3" rx="1.5" fill="url(#desktop-session-mark)" />
+  <path
+    d="M11.8,11.4 L14.9,14.5 L11.8,17.6"
+    stroke="url(#desktop-session-mark)"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M16.9,17.6 L21.3,17.6"
+    stroke="url(#desktop-session-mark)"
+    stroke-width="1.9"
+    stroke-linecap="round"
+  />
+</svg>
