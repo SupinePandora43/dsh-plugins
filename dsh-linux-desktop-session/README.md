@@ -9,11 +9,14 @@ Injects the user's desktop session environment (`WAYLAND_DISPLAY`, `XDG_RUNTIME_
 | ![vkcube terminal output: the app cannot find the session and exits](preview/vkcube-before.png) | ![vkcube: the cube window on the desktop](preview/vkcube-after.png) |
 | *`vkcube` from a sandboxed agent command without the session environment — the error it prints before exiting.* | *The same command with this plugin — the window appears on the desktop.* |
 
-Install from a checkout (not published to npm):
+From npm (recommended):
 
 ```sh
-dsh plugin add /path/to/dsh-plugins/dsh-linux-desktop-session
+dsh plugin add @supinepandora43/dsh-linux-desktop-session
 ```
+
+Source: [SupinePandora43/dsh-plugins](https://github.com/SupinePandora43/dsh-plugins/tree/main/dsh-linux-desktop-session)
+(folder `dsh-linux-desktop-session`).
 
 Enable **Linux desktop session** after `dsh-nvrun` / `dsh-nuget-access` / `dsh-dotnet-access` when those are installed, so the runners chain.
 
